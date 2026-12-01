@@ -65,8 +65,9 @@ dialog ul{padding-left:20px;margin:6px 0}
 </head>
 <body>
 <header>
-  <h1>ER Floor Plan Designer</h1>
+  <div><h1>ER Floor Plan Designer</h1><div id="planName" class="hint" style="font-size:13px"></div></div>
   <input type="text" id="student" placeholder="Your name" aria-label="Your name">
+  <label class="grp" style="gap:4px">Plan <select id="planPick" aria-label="Starting plan"></select></label>
   <div class="sep"></div>
   <div class="grp" role="group" aria-label="Tools">
     <button data-tool="select" aria-pressed="true" title="Select and move (V)">Move</button>
@@ -120,7 +121,8 @@ dialog ul{padding-left:20px;margin:6px 0}
 </dialog>
 <dialog id="dlgReset">
   <h3>Start over?</h3>
-  <p>This clears the whole sheet so you can begin again.</p>
+  <p>This removes your changes. Choose what to start from:</p>
+  <select id="resetPlan" aria-label="Starting plan" style="width:100%"></select>
   <div class="row"><button data-close>Cancel</button><button id="doReset">Start over</button></div>
 </dialog>
 <dialog id="dlgExport">
@@ -134,7 +136,7 @@ dialog ul{padding-left:20px;margin:6px 0}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const W=128,H=80, VB=[-4,-4,136,92];
+let W=128,H=80, VB=[-4,-4,136,92];
 const SEL='#e0b400';
 
 /* ---------- equipment catalogue (sizes in feet) ---------- */
@@ -181,11 +183,33 @@ const SHELF=[['Patient care',['bed','stretcher','exam','recliner','wheelchair','
  ['Doors & built-ins',['door','ddoor','slide','station2','station']]];
 
 /* ---------- starting plan: blank sheet ---------- */
-function original(){return []}
+/* Starting plans: walls [x1,y1,x2,y2] (curtain if 5th value is 1), labels [text,x,y,size], items [kind,x,y,rot]. Units: feet. Open one with #key in the URL. */
+const PLANS={
+ blank:{name:'Blank sheet',w:128,h:80,walls:[],labels:[],items:[]},
+ 'sophie-sally':{name:'Sophie & Sally',w:88,h:56,
+  walls:[[0,0,64,0],[64,0,64,40],[64,40,0,40],[0,40,0,0],
+   [0,6,16,6],[16,0,16,29],[0,22,16,22],[0,29,48,29],[30,29,30,40],
+   [16,11,48,11],[32,0,32,11],[48,0,48,40],[48,15,64,15],[48,25,64,25]],
+  labels:[['AMBULANCE BAY',8,3,1.3],['TRAUMA ROOM',8,14,1.3],['EXAM ROOMS 1–2',24,5.5,1.3],['EXAM ROOMS 3–4',40,5.5,1.3],
+   ['SAFE ROOM',56,7.5,1.3],['NURSE STATION',32,20,1.3],['TELEHEALTH CART',56,20,1.2],['ISOLATION',8,25.5,1.3],
+   ['WALK-IN ENTRY',15,34.5,1.3],['REGISTRATION & TRIAGE',39,34.5,1.1],['LAB & X-RAY',56,32.5,1.3]],
+  items:[]},
+ "henry-oliver-isaiah":{"name":"Henry, Oliver & Isaiah","w":128,"h":88,"walls":[[0,0,26,0],[26,0,26,16],[26,16,0,16],[0,16,0,0],[34,0,56,0],[56,0,56,18],[56,18,34,18],[34,18,34,0],[56,0,78,0],[78,0,78,18],[78,18,56,18],[86,0,110,0],[110,0,110,20],[110,20,86,20],[86,20,86,0],[0,24,26,24],[26,24,26,48],[26,48,0,48],[0,48,0,24],[34,26,78,26],[78,26,78,70],[78,70,34,70],[34,70,34,26],[86,28,110,28],[110,28,110,44],[110,44,86,44],[86,44,86,28],[0,56,26,56],[26,56,26,66],[26,66,0,66],[0,66,0,56],[86,52,110,52],[110,52,110,70],[110,70,86,70],[86,70,86,52],[0,74,26,74],[26,74,26,80],[26,80,0,80],[0,80,0,74],[34,74,78,74],[78,74,78,80],[78,80,34,80],[34,80,34,74],[86,74,110,74],[110,74,110,80],[110,80,86,80],[86,80,86,74],[34,14,38,14],[38,14,38,18],[38,18,34,18],[34,18,34,14],[74,14,78,14],[78,14,78,18],[78,18,74,18],[74,18,74,14],[74,66,78,66],[78,66,78,70],[78,70,74,70],[74,70,74,66],[74,76,78,76],[78,76,78,80],[78,80,74,80],[74,80,74,76],[112,0,112,80]],"labels":[["EMERGENCY ENTRANCE",13.0,8,1.7],["EXAM ROOM",45.0,9.0,2.2],["EXAM ROOM",67.0,9.0,2.2],["SAFE ROOM",98,10,2.4],["TRAUMA ROOM",13.0,36,2.4],["NURSE STATION",56,44,3],["TELEHEALTH",98,36,2.4],["ISOLATION",13.0,61.0,2.4],["LAB",98,61.0,2.4],["WALK-IN ENTRY",13.0,77.0,2.2],["REGISTRATION & TRIAGE",54,77.0,2.2],["SCANS (X-RAY / CT)",98,77.0,2.2],["RR",36,16,1.3],["RR",76,16,1.3],["RR",76,68,1.3],["RR",76,78,1.3]],"items":[]},
+ "sasha-paul":{"name":"Sasha & Paul","w":88,"h":56,"walls":[[0,0,2,0],[14,0,64,0],[64,0,64,17],[64,23,64,40],[0,40,64,40],[0,0,0,22],[0,28,0,40],[15,0,15,28],[15,32,15,40],[0,15,15,15],[0,22,15,22],[0,28,15,28],[15,8,31,8],[23,0,23,8],[31,0,31,8],[31,5,35,5],[35,0,35,10],[35,10,45,10],[45,0,45,10],[45,8,64,8],[56,0,56,8],[20,15,28,15],[28,15,28,25],[28,25,20,25],[20,25,20,15],[32,15,42,15],[42,15,42,25],[42,25,32,25],[32,25,32,15],[48,15,56,15],[56,15,56,25],[56,25,48,25],[48,25,48,15],[15,32,39,32],[23,32,23,40],[31,32,31,40],[39,35,39,40],[39,35,43,35],[43,34,43,40],[43,34,49,34],[49,34,49,40],[49,35,54,35],[54,30,54,40],[54,30,64,30]],"labels":[["ER",7.5,8,1.6],["AMBULANCE BAY",8,1.6,1],["CHECK-IN / WAITING ROOM",7.5,18.5,0.9],["DOUBLE DOORS",7.5,25,1],["SURGERY",7.5,34,1.4],["PATIENT",19,4,1.1],["PATIENT",27,4,1.1],["SUPPLIES",33,2.5,0.7],["CAFE",40,5,1.3],["IV ROOM",50.5,4,1.3],["CHEMO",60,4,1.3],["BATHROOM",24,20,1.1],["COURTYARD",37,20,1.3],["BATHROOM",52,20,1.1],["VISUAL",19,36,1.1],["PATIENT",27,36,1.1],["PATIENT",35,36,1.1],["SUPPLIES",41,37.5,0.7],["ON-CALL ROOM",46,37,0.7],["ELEVATOR",51.5,37.5,0.7],["LUNCH",59,35,1.3]],"items":[]},
+ "taylor":{"name":"Taylor","w":88,"h":56,"walls":[[0,0,64,0],[0,0,0,40],[64,0,64,40],[0,40,31,40],[37,40,64,40],[0,14,14,14],[17,0,17,14],[17,12,27,12],[30,0,30,12],[17,7,23,7],[23,7,23,12],[30,12,39,12],[42,0,42,12],[42,3,43,3],[49,3,50,3],[50,0,50,3],[50,3,50,7],[50,13,50,20],[50,23,50,30],[50,33,50,40],[50,10,64,10],[50,20,64,20],[50,30,64,30],[5,14,5,17],[5,21,5,24],[0,24,16,24],[19,24,19,40],[19,25,22,25],[22,25,24.5,28],[24.5,28,27.5,30.5],[27.5,30.5,31,32],[31,32,35,33],[35,33,40,34],[40,34,50,34],[31,19,37,19],[37,19,37,23],[37,23,31,23],[31,23,31,19],[29.2,16.4,31.9,15.3],[31.9,15.3,34.5,15.1],[34.5,15.1,37.6,15.6],[37.6,15.6,40.2,17],[27.3,17.9,25.4,20.7],[25.4,20.7,26,23.8],[26,23.8,28.8,26.4],[42,18.9,42.8,21.2],[42.8,21.2,41.5,24.6],[30.9,27.4,35,27.9],[35,27.9,39.7,25.9]],"labels":[["TRAUMA ROOM",8.5,7,1.4],["RADIOLOGY",23.5,3.5,1.3],["PHARMACY",36,6,1.3],["SUPPLY CLOSET",46,1.6,0.8],["ROOM 4",57,5,1.3],["ROOM 3",57,15,1.3],["ROOM 2",57,25,1.3],["ROOM 1",57,35,1.3],["ELEVATOR",2.5,19,0.7],["BREAK ROOM",34,21,0.8],["NURSES STATION",35,30,1],["OPERATING ROOM",9.5,32,1.4],["WAITING AREA",40,37.5,1.3]],"items":[["door",15.5,12.5,0],["door",28.5,10.5,0],["door",40.5,10.5,0],["ddoor",46,4.5,180],["door",51.5,8.5,90],["door",48.5,11.5,270],["door",48.5,21.5,270],["door",48.5,31.5,270],["door",17.5,25.5,180]]},
+ "berkley":{"name":"Berkley","w":88,"h":56,"walls":[[0,0,28.5,0],[35,0,64,0],[0,10,5,10],[7,10,21,10],[24,10,27,10],[36,10,40,10],[42,10,53,10],[53,9,55,9],[55,11,64,11],[47,13,60,13],[61,17,64,17],[60,23,64,23],[0,24,16,24],[47,25,64,25],[24,27,31,27],[33,28,55,28],[15,29,21,29],[23,29,24,29],[38,32,40,32],[46,32,48,32],[53,32,55,32],[0,37,17,37],[22,37,24,37],[24,38,64,38],[0,0,0,37],[8,0,8,10],[24,0,24,10],[39,0,39,10],[55,0,55,9],[53,9,53,10],[16,13,16,24],[15,24,15,27],[15,29,15,30],[15,32,15,40],[24,27,24,40],[33,27,33,38],[40,28,40,38],[48,28,48,38],[55,28,55,38],[38,32,38,38],[46,32,46,38],[53,32,53,38],[47,13,47,15],[47,17,47,25],[60,13,60,23],[61,11,61,23],[55,25,55,26],[64,0,64,38],[16,0,16,10,1],[47,0,47,9,1]],"labels":[["SUPPLY ROOM",4,5,0.8],["TRAUMA ROOM 1",20,2,0.7],["AMBULANCE ENTRANCE",31.75,2,1],["TRAUMA ROOM 2",51,2,0.7],["SECURITY OFFICE",59.5,5.5,0.75],["HYDRATION TREATMENT",8,17,1],["NURSE / DOCTOR STATION",31,18.5,0.8],["X-RAY / IMAGING",53.5,19,1],["WAITING ROOM",7.5,30.5,1.1],["RECEPTION / CHECK-IN",19.5,33,0.65],["TRIAGE",28.5,32.5,1.1],["EXAM ROOM",36.5,33.5,0.55],["EXAM ROOM",43.5,33.5,0.55],["EXAM ROOM",51,33.5,0.55],["BEHAVIORAL HEALTH",59.5,31.5,0.7],["MAIN ENTRANCE",19.5,39,0.8],["RESTROOM",62.5,16,0.4],["RESTROOM",62.5,18,0.4]],"items":[["station2",31,18.5,0]]},
+};
+let plan='blank';
+function original(){const P=PLANS[plan];let id=1;const o=[];
+ P.walls.forEach(w=>o.push({id:id++,t:'wall',x1:w[0],y1:w[1],x2:w[2],y2:w[3],...(w[4]?{cur:1}:{})}));
+ P.items.forEach(i=>o.push({id:id++,t:'item',k:i[0],x:i[1],y:i[2],r:i[3]||0}));
+ P.labels.forEach(l=>o.push({id:id++,t:'label',s:l[0],x:l[1],y:l[2],z:l[3]||1.3}));
+ return o}
 
 /* ---------- state ---------- */
 let objs, nextId, sel=null, tool='select', zoom=1, base=8, lockWalls=false, measure=null, undoS=[], redoS=[];
-const KEY='er-floorplan-blank-v1';
+let KEY='er-floorplan-blank-v1';
+function usePlan(){const h=decodeURIComponent(location.hash.slice(1));plan=PLANS[h]?h:'blank';const P=PLANS[plan];W=P.w;H=P.h;VB=[-4,-4,W+8,H+12];KEY='er-floorplan-'+plan+'-v1';const t=$('#planName');if(t)t.textContent=plan==='blank'?'':'Starting plan: '+P.name}
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(s&&Array.isArray(s.objs)){objs=s.objs;$('#student').value=s.name||''}else objs=original();
  nextId=Math.max(0,...objs.map(o=>o.id))+1}
@@ -228,7 +252,7 @@ function draw(){svg.innerHTML=scene(false);inspector()}
 
 /* ---------- inspector ---------- */
 function inspector(){const el=$('#insp');const o=sel&&byId(sel);let h='';
- if(!o){h=`<span class="hint">${{select:'Start with <b>Draw wall</b> to lay out your rooms, then drag equipment in from the left. Press <kbd>R</kbd> to rotate.',wall:'Drag on the plan to draw a wall. Hold <kbd>Shift</kbd> for an angled wall.',label:'Click a room to place a label.',measure:'Drag between two points to measure.'}[tool]}</span>`}
+ if(!o){h=`<span class="hint">${{select:plan==='blank'?'Start with <b>Draw wall</b> to lay out your rooms, then drag equipment in from the left. Press <kbd>R</kbd> to rotate.':'Add doors by shortening walls or dragging in a door, then drag equipment in from the left. Press <kbd>R</kbd> to rotate.',wall:'Drag on the plan to draw a wall. Hold <kbd>Shift</kbd> for an angled wall.',label:'Click a room to place a label.',measure:'Drag between two points to measure.'}[tool]}</span>`}
  else if(o.t==='item'){const k=K[o.k];h=`<span class="what">${esc(k.n)}</span><span class="dim">${ftin(k.w)} × ${ftin(k.h)}</span><button data-a="rot">Rotate 90°</button><button data-a="rot45">Rotate 45°</button><button data-a="dup">Duplicate</button><button data-a="del">Delete</button>`}
  else if(o.t==='wall'){h=`<span class="what">${o.cur?'Curtain':'Wall'}</span><span class="dim">${ftin(Math.hypot(o.x2-o.x1,o.y2-o.y1))} long</span><select data-a="type" aria-label="Wall type"><option value="0" ${o.cur?'':'selected'}>Solid wall</option><option value="1" ${o.cur?'selected':''}>Curtain</option></select><button data-a="dup">Duplicate</button><button data-a="del">Delete</button>`}
  else{h=`<span class="what">Label</span><input type="text" id="ltext" value="${esc(o.s)}" aria-label="Label text" style="width:220px;font-size:16px"><select data-a="size" aria-label="Text size">${[[.9,'Small'],[1.1,'Medium'],[1.35,'Large'],[2,'Extra large']].map(([v,n])=>`<option value="${v}" ${Math.abs(o.z-v)<.01?'selected':''}>${n}</option>`).join('')}</select><button data-a="dup">Duplicate</button><button data-a="del">Delete</button>`}
@@ -295,13 +319,21 @@ $('#scroller').addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.p
 $('#student').addEventListener('input',persist);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#help').onclick=()=>$('#dlgHelp').showModal();
-$('#reset').onclick=()=>$('#dlgReset').showModal();
-$('#doReset').onclick=()=>{push();objs=original();nextId=1;sel=null;measure=null;draw();persist();$('#dlgReset').close()};
+$('#resetPlan').innerHTML=Object.entries(PLANS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+$('#reset').onclick=()=>{$('#resetPlan').value=plan;$('#dlgReset').showModal()};
+$('#doReset').onclick=()=>{const k=$('#resetPlan').value;$('#dlgReset').close();
+ if(k!==plan){try{localStorage.removeItem('er-floorplan-'+k+'-v1')}catch(e){}history.replaceState(null,'',k==='blank'?location.pathname+location.search:'#'+k);openPlan();return}
+ push();objs=original();nextId=objs.length+1;sel=null;measure=null;draw();persist()};
+function openPlan(){usePlan();$('#planPick').value=plan;undoS=[];redoS=[];sel=null;measure=null;load();fit();draw()}
+window.addEventListener('hashchange',openPlan);
+$('#planPick').innerHTML=Object.entries(PLANS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+$('#planPick').onchange=e=>{const k=e.target.value;history.replaceState(null,'',k==='blank'?location.pathname+location.search:'#'+k);openPlan()};
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const fname=()=>($('#student').value.trim().replace(/[^\w-]+/g,'-')||'ER')+'-floor-plan';
-$('#save').onclick=()=>{try{download(fname()+'.json',new Blob([JSON.stringify({app:'er-floorplan',v:1,name:$('#student').value,objs},null,1)],{type:'application/json'}))}catch(e){}};
+$('#save').onclick=()=>{try{download(fname()+'.json',new Blob([JSON.stringify({app:'er-floorplan',v:1,plan,name:$('#student').value,objs},null,1)],{type:'application/json'}))}catch(e){}};
 $('#open').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.objs))throw 0;
+ if(d.plan&&PLANS[d.plan]&&d.plan!==plan){history.replaceState(null,'',d.plan==='blank'?location.pathname+location.search:'#'+d.plan);usePlan();fit()}
  push();objs=d.objs.filter(o=>o&&(o.t==='wall'||o.t==='label'||(o.t==='item'&&K[o.k])));objs.forEach(o=>{if(o.t==='label')o.s=String(o.s)});nextId=Math.max(0,...objs.map(o=>+o.id||0))+1;$('#student').value=String(d.name||'');sel=null;draw();persist()}catch(err){$('#insp').innerHTML='<span class="what">That file is not a saved floor plan.</span>'}e.target.value=''};
 $('#export').onclick=()=>{const name=$('#student').value.trim();const head=60,PX=18,w=VB[2]*PX,h=VB[3]*PX+head;
  const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#fff"/><text x="24" y="40" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#141414">Emergency Department Floor Plan${name?' — '+esc(name):''}</text><svg x="0" y="${head}" width="${w}" height="${VB[3]*PX}" viewBox="${VB.join(' ')}">${scene(true)}</svg></svg>`;
@@ -322,7 +354,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
  else if(k.startsWith('arrow')){const o=sel&&byId(sel);if(!o)return;e.preventDefault();const s=snapV()||.5,dx=k==='arrowleft'?-s:k==='arrowright'?s:0,dy=k==='arrowup'?-s:k==='arrowdown'?s:0;push();
   if(o.t==='wall'){o.x1+=dx;o.x2+=dx;o.y1+=dy;o.y2+=dy}else{o.x+=dx;o.y+=dy}draw();persist()}});
 
-load();fit();draw();
+openPlan();
 let lastSz='',rq=0;const roFit=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{const sc=$('#scroller'),sz=Math.round(sc.clientWidth/8)+'x'+Math.round(sc.clientHeight/8);if(sz!==lastSz){lastSz=sz;if(zoom===1)fit()}})});roFit.observe($('#scroller'));
 try{if(!localStorage.getItem(KEY+'-seen')){$('#dlgHelp').showModal();localStorage.setItem(KEY+'-seen','1')}}catch(e){}
 }
