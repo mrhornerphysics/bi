@@ -1,0 +1,398 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Spot the Study Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and exact
+   IDEA a medical journal page with a reviewer's design map in the margin
+   PICTURE the study-design family tree; the student's reasoning lights a path through it
+   COLOUR white ground, ink #14161a, teal for article 1, plum for article 2, red only for misses
+   TYPE Libre Caslon Text display + Inter text
+   LAYOUT laptop: title left, assignment right; map sticky left, steps right. phone: title, map as indented tree, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#555c64,#9fabad);--rule:light-dark(#d5d9dc,#2b373a);--panel:light-dark(#f3f5f5,#131d20);--a:light-dark(#0b5d63,#55b8be);--b:light-dark(#86264f,#e486b0);--ok:light-dark(#1b6a39,#74d394);--bad:light-dark(#b3261e,#ff8f86)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;--acc:var(--a)}
+body.tab-B{--acc:var(--b)}
+body{--accsoft:color-mix(in srgb,var(--acc) 11%,var(--bg))}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,2.6vw,30px)}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+h3 .n{font:700 15px/1 "Libre Caslon Text",serif;color:var(--acc)}
+a{color:var(--acc)}
+.mast{border-bottom:3px double var(--ink)}
+.mast .wrap{display:grid;gap:20px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.mast .wrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end}}
+.lede{color:var(--mute);margin:12px 0 0;max-width:34em}
+.qcard{border-left:1px solid var(--rule);padding-left:20px;margin:0;font-size:15px}
+.qcard b{font-family:"Libre Caslon Text",serif;font-size:17px}
+.qcard ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.work{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.mapcol{position:sticky;top:16px}}
+.mapcol h2{font-size:24px}
+.maphint{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.maphint i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--acc);vertical-align:-1px;margin-right:6px}
+.tree{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;row-gap:8px}
+.edges{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.node{align-self:center;position:relative;z-index:1;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 9px;transition:background .2s,border-color .2s}
+.node b{display:block;font-weight:600;font-size:14px;line-height:1.25}
+.node span{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
+.node.on{border:2px solid var(--acc);background:var(--accsoft);padding:6px 8px}
+.node.miss{border:2px dashed var(--bad);padding:6px 8px}
+.node.miss b::after{content:" (not this one)";font-weight:400;color:var(--bad);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tags em{font-style:normal;font-size:13px;background:var(--acc);color:var(--bg);border-radius:20px;padding:0 8px}
+@media(max-width:640px){.tree{grid-template-columns:minmax(0,1fr);row-gap:6px}.tree .node{grid-area:auto!important;margin-left:calc(var(--d)*18px)}.node span{display:none}.node{padding:6px 9px}}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--rule);margin-bottom:22px}
+.tab{font:inherit;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px 10px 0;text-align:left;cursor:pointer;min-height:44px}
+.tab b{display:block;font:400 19px/1.2 "Libre Caslon Text",serif;color:var(--ink)}
+.tab small{font-size:13px}
+.tab[aria-selected=true]{border-bottom-color:var(--acc)}
+.tab[aria-selected=true] small{color:var(--acc);font-weight:600}
+.tab:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.arthead h2{font-size:clamp(22px,2.4vw,27px)}
+.cite{font-size:14px;color:var(--mute);margin:8px 0 0}
+.step{border-top:1px solid var(--rule);padding-top:18px;margin-top:22px}
+.step p{margin:0 0 10px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.btn{font:600 15px/1 Inter,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);text-decoration:none;cursor:pointer}
+.btn.ghost{background:none;color:var(--acc)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.glance{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px;background:var(--panel);border-radius:8px;padding:14px 16px}
+.glance dt{font-weight:600}
+.glance dd{margin:0}
+.clues{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:6px}
+.clue label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:9px 12px;border:1px solid var(--rule);border-radius:6px}
+.clue input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.clue .ph{font-weight:600}
+.clue .why{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.clue .st{display:block;font-size:13px;font-weight:600}
+.clue.hit label{border-color:var(--ok)}.clue.hit .st{color:var(--ok)}
+.clue.missd label{border-color:var(--bad);border-style:dashed}.clue.missd .st{color:var(--bad)}
+.clue.false label{border-color:var(--bad)}.clue.false .st{color:var(--bad)}
+.score{font-weight:600;margin-top:10px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.opts{display:grid;gap:6px}
+.opt{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:44px;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt[aria-pressed=true].right{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+.opt[aria-pressed=true].wrong{border:2px dashed var(--bad)}
+.fb{font-size:15px;margin-top:8px;padding-left:12px;border-left:2px solid var(--ok)}
+.fb.no{border-left-color:var(--bad)}
+.fb b{color:var(--ok)}.fb.no b{color:var(--bad)}
+.verdict{background:var(--accsoft);border:2px solid var(--acc);border-radius:8px;padding:14px 16px}
+.verdict b{display:block;font:400 22px/1.2 "Libre Caslon Text",serif;color:var(--acc);margin:2px 0 6px}
+.frame{background:var(--panel);border-radius:6px;padding:10px 12px;font-size:15px}
+textarea{width:100%;min-height:170px;font:16px/1.55 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:6px;padding:12px;resize:vertical}
+.wc{font-size:13px;color:var(--mute);text-align:right;margin:4px 0 8px}
+.checks{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px}
+.checks li{font-size:14px;border:1px solid var(--rule);border-radius:20px;padding:4px 12px;color:var(--mute)}
+.checks li.done{border-color:var(--ok);color:var(--ok);font-weight:600}
+.checks li.done::before{content:"✓ "}
+.model{margin-top:12px;border:1px solid var(--rule);border-radius:8px;padding:14px 16px;font-size:15px}
+.model p:last-child{margin:0}
+.answer{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.answer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.final{border:1px solid var(--rule);border-radius:8px;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;min-height:120px;user-select:text}
+.final .ph{color:var(--mute);font-style:italic}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.msg{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-family:"Libre Caslon Text",serif;font-weight:400;font-size:17px;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600}
+td.diff{background:var(--panel);font-weight:600}
+.locked{color:var(--mute);border:1px dashed var(--rule);border-radius:8px;padding:18px}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}}
+</style>
+
+<header class="band mast">
+  <div class="wrap">
+    <div>
+      <h1>Spot the study design</h1>
+      <p class="lede">Open each abstract, hunt for the clue words, and trace your reasoning on the design map. Your explanations collect at the bottom, ready to copy.</p>
+    </div>
+    <blockquote class="qcard">
+      <b>Question 2.</b> Follow the links below to read the abstracts from two scientific journals. For each abstract, describe which type of study design was used and explain how you arrived at your answer.
+      <ul>
+        <li>Green et al. (2009), tarenflurbil and mild Alzheimer disease, <i>JAMA</i> 302(23): 2557–2564</li>
+        <li>Schulman et al. (2009), dabigatran versus warfarin for venous thromboembolism, <i>NEJM</i> 361(24): 2342–2352</li>
+      </ul>
+    </blockquote>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap work">
+    <section class="mapcol" aria-labelledby="maph">
+      <h2 id="maph">Design map</h2>
+      <p class="maphint"><i></i><span id="hintTxt">Your path for Article 1 lights up as you answer step 3.</span></p>
+      <div class="tree" id="tree"><svg class="edges" id="edges" aria-hidden="true"></svg></div>
+    </section>
+    <section aria-label="Article workspace">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="panel"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band" style="background:var(--panel)" aria-labelledby="ansh">
+  <div class="wrap">
+    <h2 id="ansh">Your answer to Question 2</h2>
+    <p class="lede" style="margin-bottom:22px">Everything you write in step 4 appears here. Copy it into your assignment when both parts are done.</p>
+    <div class="answer">
+      <div>
+        <div class="final" id="final"></div>
+        <div class="row">
+          <button class="btn" id="copy">Copy my answer</button>
+          <button class="btn ghost" id="reset">Start over</button>
+          <span class="msg" id="copyMsg" aria-live="polite"></span>
+        </div>
+      </div>
+      <div id="compare"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">Abstract details summarized from the PubMed records for each article (PMID 20009055 and 19966341). Your work is saved in this browser only.</div>
+</footer>
+
+<script>
+{
+const CLUES=[
+ {id:"rand",p:"randomized / randomly assigned",w:"Chance, not people, decided who got which treatment, so the groups start out alike. This is the hallmark of a randomized controlled trial."},
+ {id:"blind",p:"double-blind",w:"Neither the patients nor the researchers judging the results knew who got which drug, so expectations can't sway the outcome."},
+ {id:"placebo",p:"placebo",w:"The comparison group got a look-alike dummy pill with no active drug in it."},
+ {id:"multi",p:"multicenter",w:"Run at many hospitals or clinics at once. It tells you the scale of the study, not its design type."},
+ {id:"noninf",p:"noninferiority",w:"The goal was to show a new drug is not meaningfully worse than an existing one, rather than better."},
+ {id:"retro",p:"retrospective",w:"Looks back at records of things that already happened, a sign of an observational design."},
+ {id:"cohort",p:"cohort",w:"A group followed over time while researchers only observe; nobody is assigned a treatment."},
+ {id:"cc",p:"case-control",w:"Compares people who have a disease with people who don't, then looks back for causes."},
+ {id:"cross",p:"cross-sectional / survey",w:"Measures everyone once, at a single point in time."},
+ {id:"meta",p:"meta-analysis / systematic review",w:"Pools the results of many earlier studies instead of enrolling new patients."}
+];
+const NODES=[
+ {id:"root",d:0,g:"1/1/9/2",t:"A research study",s:"Start: who controlled the treatment?"},
+ {id:"exp",d:1,g:"1/2/4/3",t:"Experimental",s:"Researchers assign the treatment"},
+ {id:"rct",d:2,g:"1/3/3/4",t:"Randomized controlled trial",s:"Chance decides the groups"},
+ {id:"placebo",d:3,g:"1/4/2/5",t:"Placebo-controlled",s:"Control group gets a dummy pill"},
+ {id:"active",d:3,g:"2/4/3/5",t:"Active-controlled",s:"Control group gets an existing drug"},
+ {id:"nonrand",d:2,g:"3/3/4/4",t:"Non-randomized trial",s:"Researchers choose the groups"},
+ {id:"obs",d:1,g:"4/2/8/3",t:"Observational",s:"Researchers watch, don't assign"},
+ {id:"cohort",d:2,g:"4/3/5/4",t:"Cohort",s:"Follow exposed people forward"},
+ {id:"cc",d:2,g:"5/3/6/4",t:"Case-control",s:"Start from the disease, look back"},
+ {id:"cross",d:2,g:"6/3/7/4",t:"Cross-sectional",s:"Measure everyone once"},
+ {id:"series",d:2,g:"7/3/8/4",t:"Case report / series",s:"Describe a few patients"},
+ {id:"rev",d:1,g:"8/2/9/4",t:"Review of studies",s:"Systematic review or meta-analysis"}
+];
+const EDGES=[["root","exp"],["root","obs"],["root","rev"],["exp","rct"],["exp","nonrand"],["rct","placebo"],["rct","active"],["obs","cohort"],["obs","cc"],["obs","cross"],["obs","series"]];
+const QS=[
+ {id:"q1",t:"Who decided which drug each patient took?",o:[["exp","The researchers assigned it"],["obs","Patients and their own doctors chose"],["rev","No one: the authors pooled results from earlier studies"]]},
+ {id:"q2",t:"How were patients sorted into the groups?",o:[["rct","By chance (randomization)"],["nonrand","Researchers or doctors picked who went where"]]},
+ {id:"q3",t:"What did the comparison group take?",o:[["placebo","A placebo (dummy pill)"],["active","An existing, standard drug"],["none","Nothing; there was no comparison group"]]},
+ {id:"q4",t:"Who knew which drug each patient was getting?",o:[["open","Everyone knew (open-label)"],["single","Researchers knew, patients didn't (single-blind)"],["double","Neither patients nor researchers knew (double-blind)"]]},
+ {id:"q5",t:"What was the trial trying to show?",o:[["sup","That the new drug works better than what the comparison group got"],["noninf","That the new drug works about as well as an existing drug, without being meaningfully worse"]]}
+];
+const ART={
+ A:{n:"Article 1",short:"Green et al., 2009",drug:"Tarenflurbil",journal:"JAMA",
+  title:"Tarenflurbil for mild Alzheimer disease",
+  cite:"Green R, Schneider L, Amato D, Beelen A, Wilcock G, Swabb E, Zavitz K. Effect of tarenflurbil on cognitive decline and activities of daily living in patients with mild Alzheimer disease. JAMA. 2009;302(23):2557–2564.",
+  links:[["Read the abstract on PubMed","https://pubmed.ncbi.nlm.nih.gov/20009055/"],["JAMA article page","https://jamanetwork.com/journals/jama/fullarticle/185073"]],
+  where:"JAMA uses a structured abstract. The heading Design, Setting, and Patients names the design in its very first sentence. The Intervention heading tells you what each group took.",
+  glance:[["Who","1,684 adults with mild Alzheimer disease at 133 U.S. sites"],["Compared","Tarenflurbil 800 mg twice a day vs. placebo"],["How long","18 months (enrolled 2005–2008)"],["Measured","Change in thinking (ADAS-Cog) and daily-living skills (ADCS-ADL)"],["Found","No benefit over placebo; a little more dizziness, anemia and infection with the drug"]],
+  clues:["rand","blind","placebo","multi"],
+  key:{q1:"exp",q2:"rct",q3:"placebo",q4:"double",q5:"sup"},
+  right:{q1:"Right. Patients were randomized to a group, so the investigators controlled the treatment. That makes it an experimental (intervention) study.",q2:"Right. The abstract reports how many participants were randomized: chance formed the groups.",q3:"Right. The abstract calls the trial placebo-controlled: the comparison group took identical-looking dummy tablets.",q4:"Right. The abstract says double-blind.",q5:"Right. Comparing against a placebo asks whether the drug does better than nothing; here, whether it slowed decline. It didn't."},
+  wrong:{q1:"Look again at Design, Setting, and Patients. When patients are randomized, the researchers are in control, not the patients.",q2:"Search the abstract for random. It's there, so people didn't pick the groups.",q3:"Check the Intervention heading: tarenflurbil or what?",q4:"Look for the word blind in the first sentence of the design section.",q5:"This abstract never mentions noninferiority. With a placebo as the comparison, the question is whether the drug beats it."},
+  verdict:"Randomized, double-blind, placebo-controlled trial",
+  checks:[["Names the design",/randomi[sz]ed controlled trial|\bRCT\b|clinical trial|experimental/i],["Mentions random assignment",/random/i],["Mentions blinding",/blind/i],["Names the placebo comparison",/placebo/i],["Explains why",/because|means|so that|shows|tells|which/i]],
+  model:["The Green et al. study is a randomized controlled trial, which is an experimental study design. The design section describes it as a multicenter, randomized, double-blind, placebo-controlled trial.","Randomized means the researchers used chance to assign each patient to tarenflurbil or to placebo, so the investigators, not the patients, controlled who got the drug. Placebo-controlled means the comparison group took a dummy pill, and double-blind means neither the patients nor the researchers knew who was getting the real drug. Because the researchers assigned the intervention at random and compared it with a control group, I know it is an RCT."]},
+ B:{n:"Article 2",short:"Schulman et al., 2009",drug:"Dabigatran",journal:"NEJM",
+  title:"Dabigatran versus warfarin for blood clots",
+  cite:"Schulman S, Kearon C, Kakkar A, Mismetti P, Schellong S, Eriksson H, Baanstra D, Schnee J, Goldhaber S. Dabigatran versus warfarin in the treatment of acute venous thromboembolism. N Engl J Med. 2009;361(24):2342–2352.",
+  links:[["Read the abstract on PubMed","https://pubmed.ncbi.nlm.nih.gov/19966341/"],["NEJM article page","https://www.nejm.org/doi/full/10.1056/NEJMoa0906598"]],
+  where:"NEJM abstracts are split into Background, Methods, Results and Conclusions. The first sentence of Methods names the design. Results tells you how patients were assigned.",
+  glance:[["Who","2,539 patients with acute venous thromboembolism (blood clots in the veins), after about 9 days of injected anticoagulant"],["Compared","Dabigatran 150 mg twice a day vs. warfarin adjusted to an INR of 2.0–3.0"],["How long","6 months"],["Measured","Return of clots or clot-related death; bleeding and other side effects"],["Found","Clots returned in 2.4% on dabigatran vs. 2.1% on warfarin, close enough to count as noninferior; any bleeding was less common with dabigatran (16.1% vs. 21.9%)"]],
+  clues:["rand","blind","noninf"],
+  key:{q1:"exp",q2:"rct",q3:"active",q4:"double",q5:"noninf"},
+  right:{q1:"Right. Patients were randomly assigned to a drug, so the investigators controlled the treatment. That makes it experimental.",q2:"Right. Methods says randomized, and Results says patients were randomly assigned to dabigatran or warfarin.",q3:"Right. There's no placebo here. The control group took warfarin, the standard existing drug, so this is an active-controlled trial.",q4:"Right. Methods says double-blind.",q5:"Right. Methods calls it a noninferiority trial: the aim was to show dabigatran is not meaningfully worse than warfarin."},
+  wrong:{q1:"Look again at Results. Patients were randomly assigned, so the researchers, not the patients, decided.",q2:"Search Methods for random. It's in the first sentence.",q3:"Search this abstract for placebo. It isn't there. What drug is dabigatran compared with?",q4:"Look for the word blind in the first sentence of Methods.",q5:"Methods uses a specific word for the trial's goal. It isn't trying to prove dabigatran is better; find the word that says what it is trying to prove."},
+  verdict:"Randomized, double-blind, active-controlled noninferiority trial",
+  checks:[["Names the design",/randomi[sz]ed controlled trial|\bRCT\b|clinical trial|experimental/i],["Mentions random assignment",/random/i],["Mentions blinding",/blind/i],["Names warfarin as the comparison",/warfarin|active[- ]control/i],["Explains noninferiority",/non-?inferior/i],["Explains why",/because|means|so that|shows|tells|which/i]],
+  model:["The Schulman et al. study is also a randomized controlled trial, an experimental design. Methods calls it a randomized, double-blind, noninferiority trial, and Results says patients were randomly assigned to dabigatran or warfarin.","Random assignment by the researchers is what makes it experimental. Unlike the first study, the control group did not get a placebo. It got warfarin, the standard existing drug, so this is an active-controlled trial. Double-blind means neither patients nor researchers knew which drug a patient was taking. Noninferiority means the goal was to show dabigatran works about as well as warfarin, not that it works better."]}
+};
+const KEY="studydesign-v1";
+const blank=()=>({tab:"A",read:{A:false,B:false},clue:{A:{},B:{}},checked:{A:false,B:false},ans:{A:{},B:{}},text:{A:"",B:""},model:{A:false,B:false}});
+let S=blank();
+const $=s=>document.querySelector(s);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+const allRight=k=>QS.every(q=>S.ans[k][q.id]===ART[k].key[q.id]);
+const checksDone=k=>ART[k].checks.filter(c=>c[1].test(S.text[k])).length;
+const stepsDone=k=>[S.read[k],S.checked[k],allRight(k),checksDone(k)>=ART[k].checks.length-1&&words(S.text[k])>=40].filter(Boolean).length;
+
+const tree=$("#tree");
+tree.insertAdjacentHTML("beforeend",NODES.map(n=>`<div class="node" id="n-${n.id}" style="grid-area:${n.g};--d:${n.d}"><b>${n.t}</b><span>${n.s}</span><div class="tags"></div></div>`).join(""));
+
+function paintTree(){
+  const k=S.tab,a=S.ans[k],key=ART[k].key,st={};
+  NODES.forEach(n=>{const el=$("#n-"+n.id);el.classList.remove("on","miss");el.querySelector(".tags").innerHTML=""});
+  if(a.q1)st.root="on";
+  ["q1","q2","q3"].forEach(q=>{const v=a[q];if(v&&v!=="none")st[v]=v===key[q]?"on":"miss"});
+  Object.entries(st).forEach(([id,c])=>$("#n-"+id).classList.add(c));
+  const leaf=$("#n-"+key.q3).querySelector(".tags"),tags=[];
+  if(a.q4===key.q4)tags.push("double-blind");
+  if(a.q5===key.q5)tags.push(key.q5==="sup"?"superiority":"noninferiority");
+  if(st[key.q3]==="on")leaf.innerHTML=tags.map(t=>`<em>${t}</em>`).join("");
+  $("#hintTxt").textContent=`Your path for ${ART[k].n} (${ART[k].drug}) lights up as you answer step 3.`;
+  drawEdges(st);
+}
+function drawEdges(st){
+  st=st||{};
+  const svg=$("#edges"),T=tree.getBoundingClientRect();
+  const r=id=>{const b=$("#n-"+id).getBoundingClientRect();return{l:b.left-T.left,r:b.right-T.left,t:b.top-T.top,b:b.bottom-T.top,m:(b.top+b.bottom)/2-T.top}};
+  const paths=EDGES.map(([p,c])=>{
+    const P=r(p),C=r(c),lit=st[p]==="on"&&st[c]==="on";let d;
+    if(C.l>=P.r-1){const xm=(P.r+C.l)/2;d=`M${P.r} ${P.m}H${xm}V${C.m}H${C.l}`}
+    else{const x=P.l+10;d=`M${x} ${P.b}V${C.m}H${C.l}`}
+    return{d,lit};
+  }).sort((x,y)=>x.lit-y.lit);
+  svg.innerHTML=paths.map(p=>`<path d="${p.d}" fill="none" stroke="${p.lit?"var(--acc)":"var(--rule)"}" stroke-width="${p.lit?3:1.5}" stroke-linejoin="round"/>`).join("");
+}
+const ro=new ResizeObserver(()=>paintTree());ro.observe(tree);
+
+function renderTabs(){
+  $("#tabs").innerHTML=["A","B"].map(k=>`<button class="tab" role="tab" id="tab-${k}" aria-selected="${S.tab===k}" data-k="${k}"><small>${ART[k].n}: ${stepsDone(k)} of 4 steps</small><b>${ART[k].short}</b><small>${ART[k].drug}, ${ART[k].journal}</small></button>`).join("");
+}
+function renderPanel(){
+  const k=S.tab,A=ART[k];
+  document.body.className="tab-"+k;
+  $("#panel").innerHTML=`
+  <div class="arthead"><h2>${A.title}</h2><p class="cite">${A.cite}</p></div>
+  <section class="step"><h3><span class="n">1</span>Read the abstract</h3>
+    <p>${A.where}</p>
+    <div class="links">${A.links.map((l,i)=>`<a class="btn${i?" ghost":""}" href="${l[1]}" target="_blank" rel="noopener" data-read>${l[0]}</a>`).join("")}</div>
+    <p style="font-size:15px;color:var(--mute)">At a glance, in plain words:</p>
+    <dl class="glance">${A.glance.map(g=>`<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join("")}</dl>
+  </section>
+  <section class="step"><h3><span class="n">2</span>Hunt for clue words</h3>
+    <p>Tick every word or phrase that really appears in this abstract. Some are decoys from other kinds of study.</p>
+    <ul class="clues" id="clues"></ul>
+    <button class="btn" id="checkClues">Check my clues</button>
+    <div class="score" id="score" aria-live="polite"></div>
+  </section>
+  <section class="step"><h3><span class="n">3</span>Trace the design</h3>
+    <p>Answer each question from the abstract. Each right answer moves you one step along the map.</p>
+    <div id="qs"></div>
+  </section>
+  <section class="step"><h3><span class="n">4</span>Explain how you know</h3>
+    <p class="frame">Try: The ${A.short.split(",")[0]} study is a ___. I know because the abstract says “___,” which means ___. The comparison group received ___.</p>
+    <label for="txt" class="msg">Your explanation for ${A.n}</label>
+    <textarea id="txt" placeholder="Name the design, quote the clue words, and say what each one means."></textarea>
+    <div class="wc" id="wc"></div>
+    <ul class="checks" id="checks"></ul>
+    <button class="btn ghost" id="modelBtn"></button>
+    <div class="model" id="model" hidden></div>
+  </section>`;
+  $("#txt").value=S.text[k];
+  renderClues();renderQs();renderChecks();
+}
+function renderClues(){
+  const k=S.tab,want=ART[k].clues,c=S.clue[k],done=S.checked[k];
+  $("#clues").innerHTML=CLUES.map(x=>{
+    const inA=want.includes(x.id),on=!!c[x.id];
+    let cls="",st="";
+    if(done){if(inA&&on){cls="hit";st="Found it"}else if(inA){cls="missd";st="Missed: this one is in the abstract"}else if(on){cls="false";st="Not in this abstract"}}
+    return `<li class="clue ${cls}"><label><input type="checkbox" data-c="${x.id}" ${on?"checked":""}><span><span class="ph">${x.p}</span>${done?`<span class="st">${st}</span><span class="why">${x.w}</span>`:""}</span></label></li>`;
+  }).join("");
+  if(done){
+    const hit=want.filter(id=>c[id]).length,fa=CLUES.filter(x=>c[x.id]&&!want.includes(x.id)).length;
+    $("#score").textContent=`You found ${hit} of ${want.length} clues${fa?` with ${fa} false alarm${fa>1?"s":""}`:" and no false alarms"}.${hit===want.length&&!fa?" Nicely done.":" Fix the red ones; the feedback updates as you tick."}`;
+  }else $("#score").textContent="";
+}
+function renderQs(){
+  const k=S.tab,a=S.ans[k],A=ART[k];let h="";
+  for(let i=0;i<QS.length;i++){
+    const q=QS[i],v=a[q.id],ok=v===A.key[q.id];
+    h+=`<fieldset><legend>${q.t}</legend><div class="opts">${q.o.map(o=>`<button type="button" class="opt ${v===o[0]?(ok?"right":"wrong"):""}" aria-pressed="${v===o[0]}" data-q="${q.id}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
+    if(v)h+=`<div class="fb ${ok?"":"no"}" aria-live="polite"><b>${ok?"Yes.":"Not quite."}</b> ${ok?A.right[q.id].replace(/^Right\. /,""):A.wrong[q.id]}</div>`;
+    h+=`</fieldset>`;
+    if(!ok)break;
+  }
+  if(allRight(k))h+=`<div class="verdict">Design<b>${A.verdict}</b>An experimental study: the researchers assigned the treatment, by chance, and compared it with a control group.</div>`;
+  $("#qs").innerHTML=h;
+}
+function renderChecks(){
+  const k=S.tab,t=S.text[k],n=words(t);
+  $("#wc").textContent=`${n} word${n===1?"":"s"}`;
+  $("#checks").innerHTML=ART[k].checks.map(c=>`<li class="${c[1].test(t)?"done":""}">${c[0]}</li>`).join("");
+  const b=$("#modelBtn"),m=$("#model");
+  b.disabled=n<25;
+  b.textContent=n<25?`Write 25 words to unlock a model answer (${n} so far)`:(S.model[k]?"Hide the model answer":"Compare with a model answer");
+  m.hidden=!(S.model[k]&&n>=25);
+  if(!m.hidden&&!m.childElementCount)m.innerHTML=`<p class="msg" style="margin-bottom:8px">One strong answer. Yours can be worded differently; check that it covers the same evidence.</p>`+ART[k].model.map(p=>`<p>${p}</p>`).join("");
+}
+function renderFinal(){
+  const f=$("#final");f.textContent="";
+  ["A","B"].forEach((k,i)=>{
+    const h=document.createElement("strong");h.textContent=`${ART[k].n}: ${ART[k].short} (${ART[k].drug})`;
+    const p=document.createElement("div");
+    if(S.text[k].trim())p.textContent=S.text[k].trim();else{p.className="ph";p.textContent="Not written yet. Use step 4 on the "+ART[k].n+" tab."}
+    if(i)f.append(document.createElement("br"));
+    f.append(h,p);
+  });
+  const c=$("#compare");
+  if(allRight("A")&&allRight("B")){
+    const rows=[["Who assigned treatment","Researchers","Researchers",0],["How groups formed","By chance","By chance",0],["Blinding","Double-blind","Double-blind",0],["Comparison group","Placebo (dummy pill)","Warfarin (existing drug)",1],["Goal","Beat placebo (superiority)","Match warfarin (noninferiority)",1],["Design","Randomized controlled trial","Randomized controlled trial",0]];
+    c.innerHTML=`<h3>Side by side</h3><p class="msg" style="margin:0 0 10px">Both are RCTs. The shaded rows are where they differ, worth a sentence in your answer.</p><div class="scroll"><table><thead><tr><th></th><th>Green (JAMA)</th><th>Schulman (NEJM)</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td class="${r[3]?"diff":""}">${r[1]}</td><td class="${r[3]?"diff":""}">${r[2]}</td></tr>`).join("")}</tbody></table></div>`;
+  }else c.innerHTML=`<div class="locked"><h3>Side by side</h3>Finish step 3 for both articles to unlock a comparison of the two designs.</div>`;
+}
+function all(){renderTabs();renderPanel();paintTree();renderFinal()}
+
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.tab=b.dataset.k;save();all()});
+$("#panel").addEventListener("click",e=>{
+  const k=S.tab;
+  if(e.target.closest("[data-read]")){S.read[k]=true;save();renderTabs();return}
+  const o=e.target.closest(".opt");
+  if(o){S.ans[k][o.dataset.q]=o.dataset.v;
+    const i=QS.findIndex(q=>q.id===o.dataset.q);QS.slice(i+1).forEach(q=>{if(o.dataset.v!==ART[k].key[o.dataset.q])delete S.ans[k][q.id]});
+    save();renderQs();paintTree();renderTabs();renderFinal();return}
+  if(e.target.id==="checkClues"){S.checked[k]=true;save();renderClues();renderTabs();return}
+  if(e.target.id==="modelBtn"){S.model[k]=!S.model[k];save();renderChecks()}
+});
+$("#panel").addEventListener("change",e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c)return;S.clue[S.tab][c]=e.target.checked;save();if(S.checked[S.tab])renderClues()});
+$("#panel").addEventListener("input",e=>{if(e.target.id!=="txt")return;S.text[S.tab]=e.target.value;save();renderChecks();renderFinal();renderTabs()});
+$("#copy").addEventListener("click",async()=>{
+  const t=["A","B"].map(k=>`${ART[k].n}: ${ART[k].short} (${ART[k].drug})\n${S.text[k].trim()||"(not written yet)"}`).join("\n\n");
+  try{await navigator.clipboard.writeText(t);$("#copyMsg").textContent="Copied. Paste it into your assignment."}
+  catch(err){const r=document.createRange();r.selectNodeContents($("#final"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#copyMsg").textContent="Text selected. Press Ctrl+C (or ⌘C) to copy."}
+});
+let armed=false;
+$("#reset").addEventListener("click",()=>{
+  if(!armed){armed=true;$("#reset").textContent="Click again to erase all your work";setTimeout(()=>{armed=false;$("#reset").textContent="Start over"},4000);return}
+  armed=false;$("#reset").textContent="Start over";S=blank();save();all();$("#copyMsg").textContent="Cleared.";
+});
+
+function start(d){
+  let saved=null;
+  if(d&&d.tab)saved=d;else{try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
+  if(saved&&saved.ans)S=Object.assign(blank(),saved);
+  all();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body></html>
