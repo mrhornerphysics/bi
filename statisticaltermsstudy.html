@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistical Terms Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, encouraging lab-bench study tool for biomedical students
+   IDEA: a pharmacy / specimen label: each term is a labelled box with a definition, an example and a warning strip
+   PICTURE: the working card itself, large, with its label blocks
+   COLOUR and TYPE: white, emerald #00a86b, pale pink #ffd6e0, black; Schibsted Grotesk throughout
+   LAYOUT: tabs, then the card with a term index beside it; stacks below 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0c0c0c,#eef5f1);--mute:light-dark(#4b5550,#a9bdb3);--em:light-dark(#00a86b,#19c486);--emk:light-dark(#007a4e,#5be0ad);--pink:light-dark(#ffd6e0,#3a1f28);--line:light-dark(#0c0c0c,#cfe3d8);--soft:light-dark(#eef8f3,#0b2419);--bad:light-dark(#c8102e,#ff7a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:0;border:2px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:3px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;padding-block:24px 0}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.prog{margin-left:auto;text-align:right;font-weight:700}
+.prog .bar{width:200px;height:12px;border:2px solid var(--line);margin-top:6px}
+.prog .bar i{display:block;height:100%;background:var(--em);width:0;transition:width .3s}
+.tabs{display:flex;gap:0;margin-top:20px;overflow-x:auto}
+.tabs button{border:0;border-bottom:5px solid transparent;flex:none;font-size:17px;padding:10px 20px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--em);color:var(--emk)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Statistical terms</h1>
+        <p class="sub">32 terms from the handout, each with a definition, a real-world example and a tip for telling it apart from similar terms.</p>
+      </div>
+      <div class="prog" aria-live="polite"><span id="known">0</span> of 32 marked known<div class="bar"><i id="kbar"></i></div></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-study" aria-selected="true">Study cards</button>
+      <button role="tab" id="t-quiz" aria-selected="false">Name that term</button>
+      <button role="tab" id="t-list" aria-selected="false">Full list</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.study{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;padding-block:28px 48px}
+.side input{width:100%;min-height:44px;border:2px solid var(--line);padding:8px 12px;font-size:16px;background:var(--bg)}
+.side select{width:100%;min-height:44px;border:2px solid var(--line);padding:8px;margin-top:8px;background:var(--bg)}
+.idx{list-style:none;margin:12px 0 0;padding:0;max-height:560px;overflow:auto;border:2px solid var(--line)}
+.idx .cat{font-size:13px;font-weight:700;background:var(--pink);padding:6px 12px;position:sticky;top:0}
+.idx li.t{padding:9px 12px;cursor:pointer;border-top:1px solid var(--soft);display:flex;justify-content:space-between;gap:8px}
+.idx li.t:hover{background:var(--soft)}
+.idx li.t[aria-current=true]{background:var(--em);color:#fff;font-weight:700}
+.idx li.t .ck{color:var(--emk);font-weight:800}
+.idx li.t[aria-current=true] .ck{color:#fff}
+.empty{padding:16px;color:var(--mute)}
+.card{border:3px solid var(--line);background:var(--bg);box-shadow:8px 8px 0 var(--em)}
+.card .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 22px;border-bottom:3px solid var(--line);font-size:14px;font-weight:700}
+.card .hd .c{background:var(--pink);padding:2px 10px}
+.card h2{font-size:clamp(30px,4vw,48px);line-height:1.05;margin:0;padding:22px 22px 6px;font-weight:800;text-wrap:balance}
+.card .aka{padding:0 22px;color:var(--mute);font-size:15px;min-height:1em}
+.sec{padding:16px 22px;border-top:2px solid var(--soft)}
+.sec h3{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--emk)}
+.sec p{margin:0;font-size:17px;max-width:68ch}
+.ex{background:var(--soft)}
+.tip{background:var(--pink)}
+.tip h3{color:var(--ink)}
+.hid{position:relative}
+.hid p{filter:blur(7px);user-select:none}
+.hid .rv{position:absolute;inset:auto 22px 12px auto}
+.rv{font-size:14px;min-height:40px;padding:6px 12px;background:var(--bg)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.ctl .pri{background:var(--em);color:#fff;border-color:var(--em)}
+.ctl .mk[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl label{display:flex;gap:8px;align-items:center;margin-left:auto;font-weight:500;min-height:44px}
+.ctl input{width:20px;height:20px;accent-color:var(--em)}
+@media(max-width:760px){.study{grid-template-columns:minmax(0,1fr)}.idx{max-height:220px}.ctl label{margin-left:0}}
+</style>
+<main>
+<section id="p-study" class="wrap study" role="tabpanel">
+  <div class="side">
+    <input id="q" type="search" placeholder="Search terms or definitions" aria-label="Search terms">
+    <select id="cf" aria-label="Filter by group"></select>
+    <ul class="idx" id="idx"></ul>
+  </div>
+  <div>
+    <article class="card" id="card" aria-live="polite"></article>
+    <div class="ctl">
+      <button id="prev">← Previous</button>
+      <button id="next" class="pri">Next →</button>
+      <button id="mark" class="mk" aria-pressed="false">Mark as known</button>
+      <label><input type="checkbox" id="hide"> Self-test: hide definition and example</label>
+    </div>
+  </div>
+</section>
+
+<style>
+.quiz{padding-block:28px 48px;max-width:860px}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.qbar select{min-height:44px;border:2px solid var(--line);padding:8px;background:var(--bg)}
+.score{margin-left:auto;font-weight:800;font-size:20px}
+.qcard{border:3px solid var(--line);box-shadow:8px 8px 0 var(--pink)}
+.qcard .hd{display:flex;justify-content:space-between;padding:12px 22px;border-bottom:3px solid var(--line);font-size:14px;font-weight:700;background:var(--soft)}
+.scen{font-size:clamp(19px,2.4vw,23px);line-height:1.4;padding:22px;margin:0;font-weight:500}
+.ask{padding:0 22px;font-weight:800;margin:0 0 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 22px 22px}
+.opts button{text-align:left;font-weight:500;font-size:17px;padding:12px 16px}
+.opts button:hover:not(:disabled){background:var(--soft)}
+.opts button.ok{background:var(--em);color:#fff;border-color:var(--em);font-weight:700}
+.opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{border-top:3px solid var(--line);padding:16px 22px}
+.fb p{margin:4px 0 0;max-width:68ch}
+.fb .v{font-weight:800;font-size:19px}
+.done{padding:26px 22px}
+.done .big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;color:var(--emk)}
+.missed{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+.missed li{background:var(--pink);padding:4px 10px;font-weight:700}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.score{margin-left:0;width:100%}}
+</style>
+<section id="p-quiz" class="wrap quiz" role="tabpanel" hidden>
+  <div class="qbar">
+    <select id="qset" aria-label="Which terms to practise"></select>
+    <button id="qstart" class="pri" style="background:var(--em);color:#fff;border-color:var(--em)">New round</button>
+    <span class="score" id="score"></span>
+  </div>
+  <div class="qcard" id="qcard"></div>
+</section>
+
+<style>
+.list{padding-block:28px 48px}
+.list h2{font-size:22px;margin:28px 0 8px;padding:4px 12px;background:var(--pink);display:inline-block}
+table{width:100%;border-collapse:collapse;border:2px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--soft)}
+th{background:var(--soft);font-size:14px}
+td:first-child{font-weight:800;width:18%}
+td:nth-child(2){width:38%}
+.ctl2{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}}
+</style>
+<section id="p-list" class="wrap list" role="tabpanel" hidden>
+  <div class="ctl2"><button id="copy">Copy all terms as text</button><span id="copied" aria-live="polite" style="align-self:center;color:var(--emk);font-weight:700"></span></div>
+  <div id="tables"></div>
+</section>
+</main>
+
+<script>
+{
+const CATS={hyp:"Hypotheses",sig:"Significance & p values",tests:"Tests & relationships",var:"Variables",design:"Study designs",blind:"Blinding",desc:"Describing data",qual:"Quality of results"};
+const T=[
+{n:"Alternative Hypothesis",c:"hyp",a:"Also called the research hypothesis (H₁ or Hₐ)",d:"What the experimenter thinks may be true or wishes to be true before he or she begins an experiment.",e:"A student testing a new energy drink predicts: “Students who drink it will have faster reaction times than students who don't.” That prediction is the alternative hypothesis.",t:"It's the opposite of the null hypothesis. The null says “no effect”; the alternative says “there is an effect.”",q:"Before starting, a student writes: “I think the new hand sanitizer will leave fewer bacterial colonies on agar plates than plain soap.”"},
+{n:"Null Hypothesis",c:"hyp",a:"Written H₀",d:"The starting point in scientific research where the experimenter assumes there is no effect of the treatment or no relationship between the two variables.",e:"“There is no difference in mean reaction time between students who drink the energy drink and students who don't.” The statistics test whether the data give enough evidence to reject this.",t:"You never prove the null hypothesis. You either reject it or fail to reject it.",q:"A research team writes: “Blood pressure will be the same whether patients take the new medication or the placebo.”"},
+{n:"Directional Alternative Hypothesis",c:"hyp",a:"Also called a one-tailed test of significance",d:"Where the alternative hypothesis is specifically stated beforehand; for example, Group 1's mean is greater than Group 2's mean.",e:"“Patients on the new drug will have LOWER mean cholesterol than patients on the placebo.” The direction (lower) is predicted in advance, so it is one-tailed.",t:"Look for words that give a direction: greater, less, higher, lower, faster, slower.",q:"A hypothesis predicts that students who sleep 9 hours will score HIGHER on a memory test than students who sleep 5 hours."},
+{n:"Nondirectional Alternative Hypothesis",c:"hyp",a:"Also called a two-tailed test of significance",d:"Where the null hypothesis will be rejected if either Group 1's mean exceeds Group 2's mean, or vice versa, or where the null hypothesis will be rejected if a relationship exists, regardless of its nature.",e:"“Mean cholesterol will DIFFER between the drug group and the placebo group.” Higher or lower, either result counts, so it is two-tailed.",t:"Look for words like different, change, affect or related, with no direction given.",q:"A hypothesis states that heart rate will change after listening to music, but does not say whether it will go up or down."},
+{n:"P Value",c:"sig",a:"Written p",d:"The probability of results of the experiment being attributed to chance.",e:"A drug trial reports p = 0.03. That means there is only about a 3% chance of getting a difference this large by chance alone if the drug really did nothing.",t:"The usual cutoff is 0.05. If p < 0.05, the result is statistically significant.",q:"A study reports the number 0.002 to describe how likely it is that its results happened by chance alone."},
+{n:"Statistically Significant",c:"sig",a:"Usually p < 0.05",d:"Describes a mathematical measure of difference between groups. The difference is said to be statistically significant if it is greater than what might be expected to happen by chance alone. This means that there is enough evidence to reject the null hypothesis and the results of the experiment are not attributed to chance.",e:"The hand-sanitizer group averaged 4 bacterial colonies and the soap group averaged 19, with p = 0.01. Because 0.01 < 0.05, the null hypothesis is rejected.",t:"Significant → reject the null. It means “probably not chance,” not necessarily “large” or “important.”",q:"A t-test comparing two diets gives p = 0.008, so the researchers reject the null hypothesis."},
+{n:"Statistically Nonsignificant",c:"sig",a:"Usually p ≥ 0.05",d:"Describes a mathematical measure of difference between groups. The difference is said to be statistically nonsignificant if it is not greater than what might be expected to happen by chance alone. This means that there is not enough evidence to reject the null hypothesis, and the results of the experiment are attributed to chance.",e:"The caffeine group's mean reaction time was 0.31 s and the no-caffeine group's was 0.33 s, with p = 0.42. Because 0.42 > 0.05, the researchers fail to reject the null hypothesis.",t:"Nonsignificant does not prove there is no effect. It means there isn't enough evidence to say there is one.",q:"Researchers find a small difference in mean recovery time between two physical therapy programs, but p = 0.37."},
+{n:"Degrees of Freedom",c:"sig",a:"Written df",d:"A parameter that is equal to the number of observations or groups in a study minus some value(s) that limit the observations' or groups' freedom to vary.",e:"An independent t-test with 12 people in each group: df = 12 + 12 − 2 = 22. A dependent t-test with 10 pairs: df = 10 − 1 = 9. You use df to find the critical value in a t-table.",t:"Independent t-test: df = n₁ + n₂ − 2. Dependent (paired) t-test: df = number of pairs − 1.",q:"A student calculates n₁ + n₂ − 2 so she can find the correct row in a t-table."},
+{n:"Independent t-test",c:"tests",a:"Compares two separate groups",d:"A statistical test to determine whether there are significant differences between two independent groups' means being tested on the same dependent variable.",e:"Comparing the mean resting heart rate of 15 athletes with that of 15 different non-athletes. Two separate groups of different people → independent t-test.",t:"Different people in each group → independent. The same people measured twice → dependent (paired).",q:"Researchers compare the mean bone density of 20 people who drink milk daily with 20 different people who never drink milk."},
+{n:"Dependent t-test",c:"tests",a:"Also called a paired t-test",d:"A test designed to determine the statistical difference between two groups' means where the participants in each group are either the same or matched pairs.",e:"Measuring the blood pressure of 10 patients before and after an 8-week exercise program. The same people are measured twice, so the data are paired.",t:"Clue words: before and after, pre-test and post-test, same participants, matched pairs, twins.",q:"Each student's reaction time is measured once in a quiet room and again, for the same student, with loud music playing."},
+{n:"Correlation",c:"tests",a:"Often reported as r (from −1 to +1)",d:"The degree of relationship between two variables.",e:"Across 50 students, hours of sleep and test scores tend to rise together (r = 0.6). That is a positive correlation, but it doesn't show that sleep causes higher scores.",t:"Correlation does not equal causation. A relationship alone can't tell you which variable (if either) causes the other.",q:"A survey finds that people who report more daily screen time also tend to report fewer hours of sleep."},
+{n:"Causal Relationship",c:"tests",a:"Cause and effect",d:"A relationship in which one factor can be said to be the cause of another. This relationship can be tested with controlled experiments.",e:"In a randomized controlled trial, people given vitamin D had fewer bone fractures than people given a placebo, with everything else kept the same. Researchers can conclude the vitamin D caused the difference.",t:"Only a controlled experiment can show cause. An observational study can show correlation but not causation.",q:"Because participants were randomly assigned and all other conditions were kept the same, researchers conclude that the new vaccine produced the higher antibody levels."},
+{n:"Independent Variable",c:"var",a:"Also called the treatment variable (graphed on the x-axis)",d:"In an experiment, the variable that the experimenter manipulated.",e:"Testing whether fertilizer increases plant height: the amount of fertilizer (0 g, 5 g or 10 g) is what the experimenter changes.",t:"Memory trick DRY MIX: Dependent = Responding = Y-axis; Manipulated = Independent = X-axis.",q:"In a study of caffeine and heart rate, the researcher gives participants 0 mg, 100 mg or 200 mg of caffeine."},
+{n:"Dependent Variable",c:"var",a:"Also called the response variable (graphed on the y-axis)",d:"In an experiment, a measure expected to vary across different levels of the independent variable.",e:"In the fertilizer experiment, plant height after 3 weeks is what gets measured. It depends on how much fertilizer each plant got.",t:"Ask “What am I measuring?” That's the dependent variable.",q:"In a study of caffeine and heart rate, it is the number of heartbeats per minute recorded 30 minutes after each drink."},
+{n:"Confounding Variable",c:"var",a:"A hidden “third variable”",d:"A variable that is not accounted for in the experimental design, varies systematically with the dependent variable, and prevents a clear interpretation of the effect of the independent variable on the dependent variable.",e:"A study finds that coffee drinkers have more heart disease. But the coffee drinkers in the study also smoked more. Smoking is a confounding variable: was it the coffee or the cigarettes?",t:"Random assignment to groups is the best protection against confounding variables.",q:"Students who used a new study app scored higher on the exam, but every app user was also in the honors class, so it's unclear whether the app helped."},
+{n:"Controlled, Randomized Experiment",c:"design",a:"Randomized controlled trial (RCT)",d:"The most powerful experimental design because it allows for the inference of causation. The participants are randomly chosen from a population and randomly assigned to one of two (or more) groups, usually an experimental group that receives some treatment and a control group that receives a placebo.",e:"200 volunteers are randomly selected from a population, then randomly assigned to get either a new allergy medicine or a placebo. Symptom scores in the two groups are compared.",t:"Two randomizations: random selection (who is in the study) and random assignment (which group each person goes to), plus a control group.",q:"Participants are drawn at random from a population, then a coin flip decides whether each person gets the new treatment or a sugar pill."},
+{n:"Experimental Study",c:"design",a:"The researcher manipulates a variable",d:"A type of study in which all variable measurements and manipulations are under research control. The goal of an experiment is to control the environment in such a way that manipulation of the independent variable yields a direct, corresponding change in the dependent variable.",e:"In a lab, researchers keep temperature, light and food the same for all the mice while changing only the dose of a drug, then measure tumor size.",t:"Every randomized controlled trial is an experiment, but not every experiment uses random selection, random assignment and a placebo.",q:"A scientist keeps every condition in the greenhouse the same and changes only the hours of light each plant receives, then measures growth."},
+{n:"Observational Study",c:"design",a:"No treatment is given",d:"A type of study in which individuals are observed or certain outcomes are measured. No attempt is made to affect the outcome (for example, no treatment is given).",e:"Researchers record how many minutes 500 adults exercise each week and track their blood pressure, without telling anyone to exercise more or less.",t:"If the researcher doesn't change anything and only watches or measures, it's observational. It can show correlation, not causation.",q:"Scientists record what students choose to eat in the cafeteria without changing the menu or giving anyone instructions."},
+{n:"Cross Sectional Study",c:"design",a:"A one-time snapshot",d:"A research study that involves a single observation (such as an interview or questionnaire), which may be useful to determine how variables affect each other at the same time and period.",e:"During one week in March, a school surveys all 1,200 students once about their sleep hours and stress levels.",t:"One point in time and no follow-up. Cohort studies, by contrast, compare groups over a period of time.",q:"A health department gives a one-time questionnaire to 3,000 adults about their current diet and current blood sugar levels."},
+{n:"Prospective Cohort Study",c:"design",a:"Follows people forward in time",d:"A research study that follows over time groups of individuals who are alike in many ways but differ by a certain characteristic (for example, female nurses who smoke and those who do not smoke) and compares them for a particular outcome (such as lung cancer).",e:"Starting this year, researchers enroll 2,000 teens, some who vape and some who don't, and follow them for 10 years to see who develops lung problems.",t:"Prospective = looking forward from now. Retrospective = looking back through existing records.",q:"Researchers recruit 5,000 adults today, sort them into those who eat red meat daily and those who don't, and check on them every two years for heart disease."},
+{n:"Retrospective Cohort Study",c:"design",a:"Also called a historic cohort study",d:"A research study in which the medical records of groups of individuals who are alike in many ways but differ by a certain characteristic (for example, female nurses who smoke and those who do not smoke) are compared for a particular outcome (such as lung cancer).",e:"Researchers pull hospital records from 2000 to 2020 for workers who were exposed to asbestos and workers who weren't, and compare how many developed lung disease.",t:"Clue words: records, past, history, already happened.",q:"Using medical records from the past 15 years, investigators compare rates of diabetes in people who worked night shifts with people who worked day shifts."},
+{n:"Single-Blind Experiment",c:"blind",a:"Only the participant is “blind”",d:"The participant does not know whether he or she has been allocated to a treatment or control group.",e:"Patients don't know whether their pill is the real drug or a placebo, but the doctor handing out the pills does know.",t:"Count who doesn't know: participant only = single; plus the person giving the treatment = double; plus the person collecting results = triple.",q:"In a taste test, participants don't know which cup holds the new sweetener, but the researcher pouring the cups does."},
+{n:"Double-Blind Experiment",c:"blind",a:"Participant and allocator are “blind”",d:"Neither the participant nor the treatment allocator knows whether the participant has been allocated to a treatment or control group.",e:"Neither the patients nor the nurse handing out pills knows which bottles hold the drug and which hold the placebo. A coded list is kept by someone else.",t:"Double-blind prevents the person giving the treatment from accidentally treating groups differently.",q:"Bottles are labeled only “A” or “B,” so neither the volunteers nor the staff member giving out the pills knows which is the real medicine."},
+{n:"Triple-Blind Experiment",c:"blind",a:"Participant, allocator and response gatherer are “blind”",d:"Neither the participant, the treatment allocator, nor the response gatherer knows whether the participant has been allocated to a treatment or control group.",e:"The patients, the nurse giving the pills and the researcher recording the results all don't know who is in the treatment group and who is in the control group.",t:"Adding the response gatherer prevents bias when results are measured or recorded.",q:"In a pain-relief study, the patients, the person giving the treatment and the person recording pain scores all don't know who got the real drug."},
+{n:"Mean",c:"desc",a:"The average (x̄)",d:"The arithmetical average of a group of scores.",e:"Resting heart rates of 62, 70, 74, 78 and 86 bpm. Add them (370) and divide by 5: mean = 74 bpm.",t:"The mean is pulled toward extreme values (outliers). The median is not.",q:"A nurse adds up five patients' body temperatures and divides the total by 5."},
+{n:"Median",c:"desc",a:"The middle value",d:"The center of a distribution of scores, such that half of the scores are above that number and half of the scores in the distribution are below that number.",e:"Recovery times of 3, 4, 5, 9 and 21 days. In order, the middle value is 5 days. (The mean would be 8.4 days, pulled up by the 21.)",t:"Put the values in order first. With an even number of values, average the two middle ones.",q:"A researcher lists all the household incomes from lowest to highest and picks the one in the exact center of the list."},
+{n:"Mode",c:"desc",a:"The most common value",d:"The most frequently occurring score.",e:"Blood types in a small class: O, A, O, B, O, A, AB. Type O appears most often (3 times), so it is the mode.",t:"The mode is the only one of mean, median and mode that works for categories like blood type or eye color.",q:"A teacher finds the shoe size that appears most often in the class list."},
+{n:"Standard Deviation",c:"desc",a:"Written SD or s",d:"A parameter of variability of data about the mean score.",e:"Two groups both have a mean systolic blood pressure of 120 mmHg. Group A: 118, 119, 120, 121, 122 (SD ≈ 1.6). Group B: 100, 110, 120, 130, 140 (SD ≈ 15.8). Group B's readings are much more spread out.",t:"Small SD = data bunched close to the mean. Large SD = data spread far from the mean.",q:"Two classes both average 80% on a test, but this number shows that one class's scores are tightly bunched while the other's range from 50% to 100%."},
+{n:"Variance",c:"desc",a:"Written s² (SD squared)",d:"A parameter of variability of data about the mean score, which is the square of the standard deviation.",e:"Group A above has SD ≈ 1.58, so its variance is 2.5. Group B has SD ≈ 15.8, so its variance is 250.",t:"Variance = SD². To go back from variance to SD, take the square root.",q:"A student finds the standard deviation of her data set is 4, then squares it to get 16."},
+{n:"Reliability",c:"qual",a:"Consistency",d:"The likelihood that the same experiment will yield identical results if performed many times over, by the same team or by other teams.",e:"A blood glucose meter reads 98, 99 and 98 mg/dL when the same blood sample is tested three times. The meter gives consistent, reliable results.",t:"Reliable means consistent; it doesn't mean correct. A scale that is always 2 g off is reliable but not valid.",q:"A balance gives the same mass for a beaker every time it is weighed, no matter which student does the weighing. Which quality does this show?"},
+{n:"Replication",c:"qual",a:"Repeating a study",d:"The repeated ability to duplicate the results of a scientific experiment by different experimenters, which helps establish a hypothesis's usefulness (or nonusefulness in cases where findings cannot be replicated).",e:"A lab in Ohio reports that a new antibiotic kills a certain bacterium. Labs in Texas and Japan repeat the same experiment and get the same result.",t:"Replication is the act of other experimenters redoing the study. Reliability is how consistent the results are.",q:"After a study is published, research teams in other countries repeat the experiment to see whether they get the same findings."},
+{n:"Validity",c:"qual",a:"Accuracy of the conclusion",d:"The extent to which the result cannot be attributed to error in sampling or measurement.",e:"A thermometer that always reads 2 °C too high gives consistent readings (reliable) but wrong ones, so the results are not valid. A survey that only asks people at a gym about exercise has a sampling error, which also hurts validity.",t:"Validity asks “Are we measuring the right thing, in the right people, accurately?”",q:"A survey about exercise habits only questioned people leaving a gym, yet it makes claims about all adults. Which quality does this study lack?"}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let known=new Set(store.get("st-known",[]));
+let cur=0,hide=false,shown=false;
+
+/* tabs */
+const tabs=["study","quiz","list"];
+function tab(name){tabs.forEach(t=>{$("#t-"+t).setAttribute("aria-selected",t===name);$("#p-"+t).hidden=t!==name});if(name==="quiz"&&!Q.list.length)newRound()}
+tabs.forEach(t=>$("#t-"+t).addEventListener("click",()=>tab(t)));
+
+/* progress */
+function prog(){$("#known").textContent=known.size;$("#kbar").style.width=(known.size/T.length*100)+"%";store.set("st-known",[...known])}
+
+/* filters */
+const opts='<option value="all">All groups</option>'+Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("#cf").innerHTML=opts+'<option value="unknown">Not yet known</option>';
+$("#qset").innerHTML='<option value="all">All 32 terms</option>'+Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")+'<option value="unknown">Terms not marked known</option>';
+function visible(){const s=$("#q").value.trim().toLowerCase(),f=$("#cf").value;return T.map((x,i)=>i).filter(i=>{const x=T[i];if(f==="unknown"&&known.has(i))return false;if(f!=="all"&&f!=="unknown"&&x.c!==f)return false;return !s||(x.n+" "+x.d+" "+x.a).toLowerCase().includes(s)})}
+
+function renderIdx(){
+  const v=visible();let h="",last="";
+  v.forEach(i=>{const x=T[i];if(x.c!==last){h+=`<li class="cat">${CATS[x.c]}</li>`;last=x.c}h+=`<li class="t" tabindex="0" data-i="${i}" aria-current="${i===cur}"><span>${esc(x.n)}</span><span class="ck">${known.has(i)?"✓":""}</span></li>`});
+  $("#idx").innerHTML=h||'<li class="empty">No terms match.</li>';
+}
+function renderCard(){
+  const x=T[cur],hc=hide&&!shown?" hid":"";
+  $("#card").innerHTML=`<div class="hd"><span class="c">${CATS[x.c]}</span><span>Term ${cur+1} of ${T.length}</span></div>
+  <h2>${esc(x.n)}</h2><div class="aka">${esc(x.a)}</div>
+  <div class="sec${hc}"><h3>Definition</h3><p>${esc(x.d)}</p>${hc?'<button class="rv">Reveal</button>':""}</div>
+  <div class="sec ex${hc}"><h3>Example</h3><p>${esc(x.e)}</p>${hc?'<button class="rv">Reveal</button>':""}</div>
+  <div class="sec tip"><h3>Tell it apart</h3><p>${esc(x.t)}</p></div>`;
+  const m=$("#mark");m.setAttribute("aria-pressed",known.has(cur));m.textContent=known.has(cur)?"✓ Known":"Mark as known";
+  renderIdx();
+}
+function go(i){cur=i;shown=false;renderCard();store.set("st-cur",cur)}
+function step(d){const v=visible();if(!v.length)return;let p=v.indexOf(cur);p=p<0?0:(p+d+v.length)%v.length;go(v[p])}
+$("#idx").addEventListener("click",e=>{const li=e.target.closest("li.t");if(li)go(+li.dataset.i)});
+$("#idx").addEventListener("keydown",e=>{const li=e.target.closest("li.t");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(+li.dataset.i)}});
+$("#card").addEventListener("click",e=>{if(e.target.closest(".rv")){shown=true;renderCard()}});
+$("#prev").addEventListener("click",()=>step(-1));
+$("#next").addEventListener("click",()=>step(1));
+$("#mark").addEventListener("click",()=>{known.has(cur)?known.delete(cur):known.add(cur);prog();renderCard()});
+$("#hide").addEventListener("change",e=>{hide=e.target.checked;shown=false;renderCard()});
+$("#q").addEventListener("input",renderIdx);
+$("#cf").addEventListener("change",()=>{const v=visible();if(v.length&&!v.includes(cur))go(v[0]);else renderIdx()});
+document.addEventListener("keydown",e=>{if($("#p-study").hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+
+/* quiz */
+const Q={list:[],pos:0,right:0,missed:[],answered:false};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newRound(){
+  const f=$("#qset").value;
+  let pool=T.map((x,i)=>i).filter(i=>f==="all"||(f==="unknown"?!known.has(i):T[i].c===f));
+  if(!pool.length)pool=T.map((x,i)=>i);
+  Q.list=shuf(pool).slice(0,Math.min(pool.length,f==="all"?15:pool.length));Q.pos=0;Q.right=0;Q.missed=[];showQ();
+}
+function choices(i){
+  const same=shuf(T.map((x,j)=>j).filter(j=>j!==i&&T[j].c===T[i].c));
+  const other=shuf(T.map((x,j)=>j).filter(j=>T[j].c!==T[i].c));
+  return shuf([i,...same.slice(0,3),...other].slice(0,4));
+}
+function showQ(){
+  if(Q.pos>=Q.list.length)return doneQ();
+  const i=Q.list[Q.pos],x=T[i];Q.answered=false;
+  $("#score").textContent=`${Q.right} / ${Q.pos} correct`;
+  const ask=/\?$/.test(x.q)?"":"Which term does this describe?";
+  $("#qcard").innerHTML=`<div class="hd"><span>Question ${Q.pos+1} of ${Q.list.length}</span><span>${CATS[x.c]}</span></div>
+  <p class="scen">${esc(x.q)}</p>${ask?`<p class="ask">${ask}</p>`:""}
+  <div class="opts">${choices(i).map(j=>`<button data-j="${j}">${esc(T[j].n)}</button>`).join("")}</div><div id="fb"></div>`;
+}
+function answer(j){
+  if(Q.answered)return;Q.answered=true;
+  const i=Q.list[Q.pos],ok=j===i;
+  if(ok)Q.right++;else Q.missed.push(i);
+  document.querySelectorAll(".opts button").forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===i)b.classList.add("ok");else if(k===j)b.classList.add("no")});
+  $("#score").textContent=`${Q.right} / ${Q.pos+1} correct`;
+  $("#fb").innerHTML=`<div class="fb"><div class="v" style="color:${ok?"var(--emk)":"var(--bad)"}">${ok?"Correct!":"Not quite. It's "+esc(T[i].n)+"."}</div>
+  <p><b>Definition:</b> ${esc(T[i].d)}</p>${ok?"":`<p><b>Tell it apart:</b> ${esc(T[i].t)}</p>`}
+  <div class="ctl"><button class="pri" id="qn">${Q.pos+1<Q.list.length?"Next question →":"See results"}</button></div></div>`;
+  $("#qn").focus();
+}
+function doneQ(){
+  const pct=Math.round(Q.right/Q.list.length*100);
+  $("#score").textContent="";
+  $("#qcard").innerHTML=`<div class="hd"><span>Round complete</span><span>${Q.list.length} questions</span></div><div class="done">
+  <div class="big">${Q.right} / ${Q.list.length}</div><p>${pct}% correct. ${pct>=90?"Excellent work.":pct>=70?"Solid. Review the terms below, then try again.":"Keep going. Study the terms below on the cards, then try another round."}</p>
+  ${Q.missed.length?`<p><b>Terms to review:</b></p><ul class="missed">${Q.missed.map(i=>`<li>${esc(T[i].n)}</li>`).join("")}</ul>`:""}
+  <div class="ctl">${Q.missed.length?'<button class="pri" id="rm">Retry missed terms</button><button id="sc">Study missed on cards</button>':""}<button id="na">New round</button></div></div>`;
+}
+$("#qcard").addEventListener("click",e=>{
+  const b=e.target.closest(".opts button");if(b)return answer(+b.dataset.j);
+  if(e.target.id==="qn"){Q.pos++;showQ()}
+  if(e.target.id==="na")newRound();
+  if(e.target.id==="rm"){Q.list=shuf(Q.missed.slice());Q.pos=0;Q.right=0;Q.missed=[];showQ()}
+  if(e.target.id==="sc"){const first=Q.missed[0];$("#cf").value="all";$("#q").value="";tab("study");go(first)}
+});
+$("#qstart").addEventListener("click",newRound);
+$("#qset").addEventListener("change",newRound);
+
+/* list */
+$("#tables").innerHTML=Object.entries(CATS).map(([k,v])=>`<h2>${v}</h2><table class="stack"><thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead><tbody>${T.filter(x=>x.c===k).map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.d)}</td><td>${esc(x.e)}</td></tr>`).join("")}</tbody></table>`).join("");
+$("#copy").addEventListener("click",async()=>{const txt=T.map(x=>`${x.n}\nDefinition: ${x.d}\nExample: ${x.e}\n`).join("\n");try{await navigator.clipboard.writeText(txt);$("#copied").textContent="Copied."}catch(e){$("#copied").textContent="Copy was blocked by the browser."}});
+
+cur=Math.min(store.get("st-cur",0),T.length-1);
+prog();renderCard();
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
