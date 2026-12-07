@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making Results Meaningful</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: a clinical exercise-physiology lab — precise, calm, encouraging.
+   IDEA: the page behaves like ECG chart paper: every result is read off a grid, and the t-curve is the trace.
+   PICTURE: a live t-distribution with its rejection region; drag t and watch the verdict flip.
+   COLOUR and TYPE: chart-paper pink grid, trace red, deep navy ink, teal for "fail to reject"; Barlow Condensed + Barlow.
+   LAYOUT: hero instrument up top, then concept cards, formula sheet, two guided worksheets, t-table, conclusion. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151d);--paper:light-dark(#fdf3f4,#191f29);--grid:light-dark(#f3cdd2,#3a2a31);--ink:light-dark(#18202c,#e9edf3);--mute:light-dark(#5a6472,#9aa5b4);--line:light-dark(#dfe3e8,#2c3440);--red:light-dark(#cf1f3a,#ff6378);--teal:light-dark(#0d7480,#4fc6d3);--ok:light-dark(#1b7a43,#4cc987);--warn:light-dark(#b25d00,#ffb259)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Barlow Condensed",Arial Narrow,sans-serif;font-weight:700;line-height:1.06;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:23px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}.alt{background:var(--paper)}
+p{max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+textarea,input[type=text],input[type=number],select{width:100%;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:90px;resize:vertical}label{font-weight:600;display:block;margin:10px 0 4px}
+a{color:var(--teal)}.scroll{overflow-x:auto}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:5px solid var(--red)}
+.hgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
+.hero h1{font-size:clamp(40px,5.6vw,58px)}
+.panel{background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:16px}
+.kicker{font-weight:600;color:var(--red)}
+.ctr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.ctr label{margin:0 0 4px;font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.verdict{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-top:6px}
+.verdict b{font:700 clamp(22px,3vw,30px) "Barlow Condensed",sans-serif}
+.rej{color:var(--red)}.keep{color:var(--teal)}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+@media(max-width:560px){.ctr{grid-template-columns:repeat(2,minmax(0,1fr))}.who{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+<div class="wrap hgrid">
+  <div>
+    <p class="kicker">Biomedical Innovation · Activity 2.1.3</p>
+    <h1>Making Results Meaningful</h1>
+    <p>Two groups of heart rates are never exactly equal. A <b>t-test</b> tells you whether the difference is bigger than chance alone would produce.</p>
+    <p class="small"><b>Goals:</b> examine how scientists use statistics to analyze experimental data, and use a t-test to analyze data from a scientific investigation.</p>
+    <div class="who">
+      <div><label for="nm">Name</label><input type="text" id="nm" data-k="name" autocomplete="name"></div>
+      <div><label for="pd">Period</label><input type="text" id="pd" data-k="period"></div>
+    </div>
+    <p class="small mute">Your work saves in this browser as you go. Use <b>Copy my work</b> at the bottom to turn it in.</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-bottom:2px">The t-distribution</h3>
+    <p class="small mute" style="margin:0">Shaded tails = rejection region. Move <i>t</i> past the critical value and the result becomes significant.</p>
+    <div class="fig" id="curve" style="min-height:250px"></div>
+    <div class="ctr">
+      <div><label for="hT">t-statistic: <span id="hTv"></span></label><input type="range" id="hT" min="0" max="6" step="0.01" value="0.484"></div>
+      <div><label for="hDf">df: <span id="hDfv"></span></label><input type="range" id="hDf" min="1" max="120" step="1" value="28"></div>
+      <div><label for="hA">α</label><select id="hA"><option>0.10</option><option selected>0.05</option><option>0.01</option><option>0.005</option></select></div>
+      <div><label for="hTail">Test</label><select id="hTail"><option value="1">One-tailed</option><option value="2">Two-tailed</option></select></div>
+    </div>
+    <div class="verdict"><span>Critical value <b id="hCrit"></b></span><b id="hVer"></b></div>
+    <p class="small mute" id="hNote" style="margin:4px 0 0"></p>
+  </div>
+</div>
+</header>
+
+<style>
+nav.sec{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);padding:8px 0}nav.sec a:hover{color:var(--red)}
+@media(min-width:900px){nav.sec{position:sticky;top:0;z-index:5}}html{scroll-padding-top:60px}
+</style>
+<nav class="sec" aria-label="Sections"><a href="#ideas">Key ideas</a><a href="#formulas">Formula sheet</a><a href="#ex1">Part I: Example One</a><a href="#study">Part II: Assigned study</a><a href="#ttable">t-table</a><a href="#terms">Terms</a><a href="#conclude">Conclusion</a><a href="#mine">My work</a></nav>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.card ul{padding-left:1.1em;margin:.4em 0}.card li{margin:.25em 0}
+.sdrow{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sdrow .fig{min-height:46px}.sdrow b{font:700 20px "Barlow Condensed",sans-serif;text-align:right}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}.steps li{counter-increment:s;padding:6px 0 6px 40px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+</style>
+<section class="band" id="ideas">
+<div class="wrap">
+  <h2>Key ideas</h2>
+  <p>Steps 1–2. Take notes as you review the <a href="https://instructional-resources.pltw.org/PLTW_Biomedical_Science/40231_BiomedicalInnovation/English_External_Files/BI_213_StatisticalAnalysis.pptx">Statistical Analysis presentation</a>, then answer Conclusion Questions 1–5.</p>
+  <div class="cards">
+    <div class="card"><h3>Hypotheses</h3><ul>
+      <li><b>Null (H<sub>0</sub>):</b> no effect, no difference. Written as an equality: μ<sub>1</sub> = μ<sub>2</sub>.</li>
+      <li><b>Alternative (H<sub>a</sub>):</b> what the researcher expects. <b>Directional</b> (μ<sub>1</sub> &gt; μ<sub>2</sub> or μ<sub>1</sub> &lt; μ<sub>2</sub>) → one-tailed test. <b>Nondirectional</b> (μ<sub>1</sub> ≠ μ<sub>2</sub>) → two-tailed test, use α/2.</li>
+      <li><b>α</b> is set before the experiment, usually 0.10, 0.05 or 0.01. α = 0.05 means a 5% or smaller chance the difference is due to chance.</li></ul></div>
+    <div class="card"><h3>Same mean, different spread</h3>
+      <p class="small">All three data sets have a mean of 7. The smaller the standard deviation, the better the mean represents the data.</p>
+      <div id="sdsets"></div></div>
+    <div class="card"><h3>Normal curve rules</h3><ul>
+      <li>About <b>68%</b> of data falls within ±1 SD of the mean.</li>
+      <li>About <b>95%</b> within ±2 SD.</li>
+      <li>About <b>99%</b> within ±3 SD.</li></ul>
+      <p class="small">With small samples (n &lt; 30) the curve has heavier tails: the <b>t-distribution</b>. Drag the df slider at the top to watch it change.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>The seven steps of a two-sample t-test</h3>
+    <ol class="steps"><li>Identify the null and alternative hypotheses.</li><li>Set the level of significance (α).</li><li>Calculate the mean, variance and standard deviation of both samples.</li><li>Choose the t-test: independent (different people) or dependent (same people tested twice).</li><li>Calculate the t-statistic and degrees of freedom.</li><li>Compare t to the critical value in the t-table.</li><li>State whether the results are statistically significant.</li></ol></div>
+</div>
+</section>
+
+<style>
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}
+.fcard{border:1.5px solid var(--line);border-left:6px solid var(--red);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.fcard.dep{border-left-color:var(--teal)}
+.tex{overflow-x:auto;padding:8px 0;font-size:17px}
+.fcard p{margin:4px 0;font-size:15px}
+</style>
+<section class="band alt" id="formulas">
+<div class="wrap">
+  <h2>Formula sheet</h2>
+  <p>Round each answer to the nearest thousandth. Check yourself in Excel with <code>=AVERAGE(</code>, <code>=VAR(</code> and <code>=STDEV(</code>.</p>
+  <div class="fgrid">
+    <div class="fcard dep"><h3>Mean, variance, standard deviation</h3><div class="tex" data-tex="\bar{x}=\dfrac{\sum x_i}{n}\qquad s^2=\dfrac{\sum (x_i-\bar{x})^2}{n-1}\qquad s=\sqrt{s^2}"></div><p>Find each deviation, square it, add the squares, divide by n − 1.</p></div>
+    <div class="fcard"><h3>Independent t-test 1</h3><div class="tex" data-tex="t=\dfrac{|\bar{x}_1-\bar{x}_2|}{\sqrt{\dfrac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}\left(\dfrac{n_1+n_2}{n_1n_2}\right)}}"></div><p><b>Use when:</b> sample sizes are unequal AND one or both are small (n &lt; 30).</p><p><b>df</b> = n<sub>1</sub> + n<sub>2</sub> − 2</p></div>
+    <div class="fcard"><h3>Independent t-test 2</h3><div class="tex" data-tex="t=\dfrac{|\bar{x}_1-\bar{x}_2|}{\sqrt{\dfrac{1}{n}\left(s_1^2+s_2^2\right)}}"></div><p><b>Use when:</b> sample sizes are equal (any size).</p><p><b>df</b> = 2(n − 1)</p></div>
+    <div class="fcard"><h3>Independent t-test 3</h3><div class="tex" data-tex="t=\dfrac{|\bar{x}_1-\bar{x}_2|}{\sqrt{\dfrac{s_1^2}{n_1}+\dfrac{s_2^2}{n_2}}}"></div><p><b>Use when:</b> sample sizes are unequal AND both are large (n &gt; 30).</p><p><b>df</b> = n<sub>1</sub> + n<sub>2</sub> − 2</p></div>
+    <div class="fcard dep"><h3>Dependent (paired) t-test</h3><div class="tex" data-tex="t=\dfrac{|\sum D|}{\sqrt{\dfrac{n\sum D^2-\left(\sum D\right)^2}{n-1}}}"></div><p><b>Use when:</b> the same subjects are measured twice (pretest and posttest). D = each subject's first value − second value.</p><p><b>df</b> = n − 1</p></div>
+  </div>
+</div>
+</section>
+
+<style>
+.ws{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:22px;margin-top:16px}
+.data{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);align-self:start}
+@media(min-width:900px){.data{position:sticky;top:60px;max-height:calc(100vh - 80px);overflow:auto}}
+.data table{width:100%;border-collapse:collapse;font-size:15px}.data th,.data td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}.data th{font-size:13px;vertical-align:bottom;font-weight:600}.data td:first-child,.data th:first-child{text-align:left;color:var(--mute)}
+.data td.use{background:var(--paper);font-weight:600}
+.step{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--bg)}
+.step h3{display:flex;gap:10px;align-items:center}.step h3 span{flex:none;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:17px}
+.step.done{border-color:var(--ok)}.step.done h3 span{background:var(--ok)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.fld{position:relative}.fld .mk{font-size:14px;font-weight:600;min-height:20px;display:block}
+.fld.ok input,.fld.ok select{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}.fld.no input,.fld.no select{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.fld.ok .mk{color:var(--ok)}.fld.no .mk{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.radios label{font-weight:400;display:flex;gap:10px;align-items:center;margin:4px 0;min-height:40px}.radios input{width:20px;height:20px;accent-color:var(--red)}
+.prog{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.prog i{font-style:normal;font-size:14px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}.prog i.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.mini{min-height:170px}
+@media(max-width:900px){.ws{grid-template-columns:1fr}}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+</style>
+<section class="band" id="ex1">
+<div class="wrap">
+  <h2>Part I: Example One — colds in three years</h2>
+  <p>Steps 3–7. Work the practice problem step by step. Press <b>Check</b> on each step; if you miss twice, <b>Show answer</b> appears. When you're done, show your teacher, compare with the Examples Resource Sheet, and answer Conclusion Question 6.</p>
+  <div id="wsEx"></div>
+</div>
+</section>
+
+<style>.picker{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.picker button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}</style>
+<section class="band alt" id="study">
+<div class="wrap">
+  <h2>Part II: Your assigned study</h2>
+  <p>Steps 9–12. Choose the study your teacher assigned. Work with your partner, show all calculations in your journal, then check off the statistical analysis on your Mission File 2 Completion Task list and answer Conclusion Question 7.</p>
+  <div class="picker" id="picker" role="group" aria-label="Choose a study"></div>
+  <div id="wsSt"></div>
+</div>
+</section>
+
+<style>
+.tt{border-collapse:collapse;font-size:14px;width:100%}.tt th,.tt td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.tt thead th{position:sticky;top:0;background:var(--bg)}
+.tt td.r,.tt th.r{background:light-dark(#fde3e7,#3a2129)}.tt td.c{background:light-dark(#fde3e7,#3a2129)}.tt td.x{background:var(--red);color:#fff;font-weight:700}
+.ttw{max-height:460px;overflow:auto;border:1.5px solid var(--line);border-radius:10px}
+</style>
+<section class="band" id="ttable">
+<div class="wrap">
+  <h2>t-table</h2>
+  <p>Enter your degrees of freedom and α. For a two-tailed test the table uses α ÷ 2. If your df isn't listed, use the closest smaller df in the table.</p>
+  <div class="g3" style="max-width:640px">
+    <div><label for="tDf">Degrees of freedom (v)</label><input type="number" id="tDf" min="1" value="28"></div>
+    <div><label for="tA">α</label><select id="tA"><option>0.10</option><option selected>0.05</option><option>0.01</option><option>0.005</option></select></div>
+    <div><label for="tTl">Test</label><select id="tTl"><option value="1">One-tailed</option><option value="2">Two-tailed</option></select></div>
+  </div>
+  <p id="tMsg" style="font-weight:600"></p>
+  <div class="ttw"><table class="tt" id="tt"></table></div>
+  <p class="small mute">Source: Devore, J. and Berk, K. (2007). <i>Modern Mathematical Statistics with Applications.</i> Brooks/Cole.</p>
+</div>
+</section>
+
+<style>
+.terms{columns:2 340px;column-gap:28px}.terms div{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}.terms b{display:block}
+</style>
+<section class="band alt" id="terms">
+<div class="wrap">
+  <h2>Statistics terms</h2>
+  <label for="tq">Search terms</label><input type="text" id="tq" style="max-width:420px">
+  <div class="terms" id="termList" style="margin-top:12px"></div>
+</div>
+</section>
+
+<style>.q{margin-top:16px}.q label{font:600 20px "Barlow Condensed",sans-serif}</style>
+<section class="band" id="conclude">
+<div class="wrap">
+  <h2>Conclusion</h2>
+  <p>Questions 1–5 after the presentation, Question 6 after Example One, Question 7 after your assigned study.</p>
+  <div id="cq"></div>
+</div>
+</section>
+
+<style>
+.mine{border-top:5px solid var(--red)}
+#out{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:14px;max-height:360px;overflow:auto;font-size:14px}
+.dlg{border:2px solid var(--red);border-radius:10px;padding:12px 14px;margin-top:12px}.dlg[hidden]{display:none}
+</style>
+<section class="band mine" id="mine">
+<div class="wrap">
+  <h2>My work</h2>
+  <p>Everything you entered, in one place. Download it as a PDF to turn in, or copy it into your journal.</p>
+  <div class="row"><button class="pri" id="pdf">Download my work (PDF)</button><button id="copy">Copy my work</button><button id="clr">Start over</button><span class="small" id="copyMsg" aria-live="polite"></span></div>
+  <div class="dlg" id="clrDlg" hidden><p><b>Erase all of your work on this page?</b> This can't be undone.</p><div class="row"><button class="pri" id="clrYes">Yes, erase</button><button id="clrNo">Keep my work</button></div></div>
+  <div id="out" style="margin-top:14px"></div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const KEY='bi213-results-meaningful';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderOut()};
+
+/* formulas */
+document.querySelectorAll('[data-tex]').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false})}catch(e){el.textContent=el.dataset.tex}});
+
+/* t-table */
+const AL=[.10,.05,.025,.01,.005,.001,.0005];
+const TT=[[1,3.078,6.314,12.706,31.821,63.657,318.31,636.62],[2,1.886,2.920,4.303,6.965,9.925,22.326,31.598],[3,1.638,2.353,3.182,4.541,5.841,10.213,12.924],[4,1.533,2.132,2.776,3.747,4.604,7.173,8.610],[5,1.476,2.015,2.571,3.365,4.032,5.893,6.869],[6,1.440,1.943,2.447,3.143,3.707,5.208,5.959],[7,1.415,1.895,2.365,2.998,3.499,4.785,5.408],[8,1.397,1.860,2.306,2.896,3.355,4.501,5.041],[9,1.383,1.833,2.262,2.821,3.250,4.297,4.781],[10,1.372,1.812,2.228,2.764,3.169,4.144,4.587],[11,1.363,1.796,2.201,2.718,3.106,4.025,4.437],[12,1.356,1.782,2.179,2.681,3.055,3.930,4.318],[13,1.350,1.771,2.160,2.650,3.012,3.852,4.221],[14,1.345,1.761,2.145,2.624,2.977,3.787,4.140],[15,1.341,1.753,2.131,2.602,2.947,3.733,4.073],[16,1.337,1.746,2.120,2.583,2.921,3.686,4.015],[17,1.333,1.740,2.110,2.567,2.898,3.646,3.965],[18,1.330,1.734,2.101,2.552,2.878,3.610,3.922],[19,1.328,1.729,2.093,2.539,2.861,3.579,3.883],[20,1.325,1.725,2.086,2.528,2.845,3.552,3.850],[21,1.323,1.721,2.080,2.518,2.831,3.527,3.819],[22,1.321,1.717,2.074,2.508,2.819,3.505,3.792],[23,1.319,1.714,2.069,2.500,2.807,3.485,3.767],[24,1.318,1.711,2.064,2.492,2.797,3.467,3.745],[25,1.316,1.708,2.060,2.485,2.787,3.450,3.725],[26,1.315,1.706,2.056,2.479,2.779,3.435,3.707],[27,1.314,1.703,2.052,2.473,2.771,3.421,3.690],[28,1.313,1.701,2.048,2.467,2.763,3.408,3.674],[29,1.311,1.699,2.045,2.462,2.756,3.396,3.659],[30,1.310,1.697,2.042,2.457,2.750,3.385,3.646],[32,1.309,1.694,2.037,2.449,2.738,3.365,3.622],[34,1.307,1.691,2.032,2.441,2.728,3.348,3.601],[36,1.306,1.688,2.028,2.434,2.719,3.333,3.582],[38,1.304,1.686,2.024,2.429,2.712,3.319,3.566],[40,1.303,1.684,2.021,2.423,2.704,3.307,3.551],[50,1.299,1.676,2.009,2.403,2.678,3.262,3.496],[60,1.296,1.671,2.000,2.390,2.660,3.232,3.460],[120,1.289,1.658,1.980,2.358,2.617,3.160,3.373],[Infinity,1.282,1.645,1.960,2.326,2.576,3.090,3.291]];
+function lookup(df,a,tails){const col=AL.findIndex(x=>Math.abs(x-a/tails)<1e-9);if(col<0)return null;let ri=0;for(let i=0;i<TT.length;i++)if(TT[i][0]<=df)ri=i;const hi=TT.findIndex(r=>r[0]>=df);return {col,ri,crit:TT[ri][col+1],alts:[TT[ri][col+1],TT[hi<0?ri:hi][col+1]],exact:TT[ri][0]===df,row:TT[ri][0]}}
+function ttable(){const df=+$('#tDf').value||1,a=+$('#tA').value,tl=+$('#tTl').value,L=lookup(df,a,tl);
+$('#tt').innerHTML=`<thead><tr><th>v \\ α</th>${AL.map((x,i)=>`<th class="${L&&i==L.col?'r':''}">${x}</th>`).join('')}</tr></thead><tbody>`+TT.map((r,ri)=>`<tr><th class="${L&&ri==L.ri?'r':''}">${r[0]===Infinity?'∞':r[0]}</th>${r.slice(1).map((v,ci)=>`<td class="${L&&ri==L.ri&&ci==L.col?'x':L&&(ri==L.ri||ci==L.col)?'c':''}">${v.toFixed(3)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+$('#tMsg').textContent=L?`Critical value: ${L.crit.toFixed(3)} (row v = ${L.row===Infinity?'∞':L.row}${L.exact?'':`, closest smaller df to ${df}`}, column α = ${a/tl})`:'That α isn’t in the table.';
+const x=$('#tt td.x');if(x)x.scrollIntoView({block:'nearest',inline:'nearest'})}
+['#tDf','#tA','#tTl'].forEach(s=>$(s).oninput=ttable);ttable();
+
+/* t pdf */
+function lg(z){const g=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lg(1-z);z-=1;let x=0.99999999999980993;for(let i=0;i<8;i++)x+=g[i]/(z+i+1);const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+const pdf=(t,v)=>Math.exp(lg((v+1)/2)-lg(v/2)-0.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+t*t/v));
+function curve(el,o){const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const L=12,R=12,T=14,B=28,iw=W-L-R,ih=H-T-B,xm=Math.max(4.5,Math.min(7,(o.t||0)+1));
+const X=t=>L+(t+xm)/(2*xm)*iw,ymax=pdf(0,o.df)*1.12,Y=p=>T+ih-p/ymax*ih;let pts=[];for(let i=0;i<=200;i++){const t=-xm+2*xm*i/200;pts.push([t,pdf(t,o.df)])}
+const red=css('--red'),teal=css('--teal'),ink=css('--ink'),mute=css('--mute');const area=(a,b)=>{const p=pts.filter(q=>q[0]>=a&&q[0]<=b);if(!p.length)return'';return `M${X(p[0][0])},${Y(0)} `+p.map(q=>`L${X(q[0])},${Y(q[1])}`).join(' ')+` L${X(p[p.length-1][0])},${Y(0)}Z`};
+let s='';if(o.crit){s+=`<path d="${area(o.crit,xm)}" fill="${red}" opacity=".28"/>`;if(o.tails==2)s+=`<path d="${area(-xm,-o.crit)}" fill="${red}" opacity=".28"/>`}
+s+=`<polyline fill="none" stroke="${ink}" stroke-width="2.5" points="${pts.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/><line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="${mute}"/>`;
+for(let k=-Math.floor(xm);k<=Math.floor(xm);k++)if(W>360||k%2==0)s+=`<text x="${X(k)}" y="${H-8}" font-size="12" text-anchor="middle" fill="${mute}">${k}</text>`;
+if(o.crit){s+=`<line x1="${X(o.crit)}" x2="${X(o.crit)}" y1="${T+ih*0.35}" y2="${Y(0)}" stroke="${red}" stroke-dasharray="4 3" stroke-width="1.5"/><text x="${X(o.crit)+4}" y="${T+ih*0.35}" font-size="12" fill="${red}">critical ${o.crit.toFixed(3)}</text>`}
+if(o.t!=null&&isFinite(o.t)){const tc=Math.min(o.t,xm-0.05),c=o.crit&&o.t>o.crit?red:teal;s+=`<line x1="${X(tc)}" x2="${X(tc)}" y1="${T}" y2="${Y(0)}" stroke="${c}" stroke-width="3.5"/><circle cx="${X(tc)}" cy="${T+4}" r="6" fill="${c}"/><text x="${X(tc)+(tc>xm*0.55?-10:10)}" y="${T+20}" font-size="13" font-weight="600" text-anchor="${tc>xm*0.55?'end':'start'}" fill="${c}">t = ${(+o.t).toFixed(3)}</text>`}
+el.innerHTML=`<svg role="img" aria-label="t-distribution with df ${o.df}">${s}</svg>`};draw();(el._ro||(el._ro=new ResizeObserver(draw))).observe(el);el._d=draw}
+function hero(){const t=+$('#hT').value,df=+$('#hDf').value,a=+$('#hA').value,tl=+$('#hTail').value,L=lookup(df,a,tl);
+if(!L){$('#hCrit').textContent='—';$('#hVer').textContent='α/2 = '+(a/2)+' isn’t in the table';$('#hVer').className='';$('#hNote').textContent='Pick a larger α for a two-tailed test.';curve($('#curve'),{df,t,crit:null,tails:tl});return}
+$('#hTv').textContent=t.toFixed(2);$('#hDfv').textContent=df;$('#hCrit').textContent=L.crit.toFixed(3);
+const rej=t>L.crit;$('#hVer').textContent=rej?'Reject H₀: significant':'Fail to reject H₀: not significant';$('#hVer').className=rej?'rej':'keep';
+$('#hNote').textContent=(L.exact?'':`df ${df} isn’t in the table, so the row for ${L.row} is used. `)+(tl==2?`Two-tailed: each tail holds α/2 = ${a/2}.`:`One-tailed: the whole α = ${a} sits in one tail.`);
+curve($('#curve'),{df,t,crit:L.crit,tails:tl})}
+['#hT','#hDf','#hA','#hTail'].forEach(s=>$(s).oninput=hero);hero();
+
+/* SD sets */
+const SDS=[['One',[0,0,14,14]],['Two',[0,6,8,14]],['Three',[6,6,8,8]]];
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,vari=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
+$('#sdsets').innerHTML=SDS.map(([n],i)=>`<div class="sdrow"><span class="small">Data set ${n}</span><div class="fig" id="sd${i}"></div><b>s = ${Math.sqrt(vari(SDS[i][1])).toFixed(2)}</b></div>`).join('');
+SDS.forEach(([n,d],i)=>{const el=$('#sd'+i);const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const X=v=>8+v/14*(W-16),s=Math.sqrt(vari(d)),y=H/2;
+let g=`<rect x="${X(Math.max(0,7-s))}" y="${y-9}" width="${X(Math.min(14,7+s))-X(Math.max(0,7-s))}" height="18" rx="4" fill="${css('--red')}" opacity=".16"/><line x1="${X(7)}" x2="${X(7)}" y1="${y-14}" y2="${y+14}" stroke="${css('--red')}" stroke-width="2"/>`;
+const seen={};d.forEach(v=>{const k=seen[v]=(seen[v]||0)+1;g+=`<circle cx="${X(v)+(k-1)*9}" cy="${y}" r="5" fill="${css('--ink')}"/>`});el.innerHTML=`<svg aria-label="Data set ${n}: ${d.join(', ')}">${g}</svg>`};draw();const ro=new ResizeObserver(draw);ro.observe(el)});
+
+/* studies */
+const pairs=a=>[a.filter((_,i)=>i%2==0),a.filter((_,i)=>i%2==1)];
+const s1=pairs([67,90,95,74,93,83,85,94,100,72,99,87,104,86,101,84,108,70,93,69,94,92,102,84,84,84,85,97,100,100,93,96,90,90,105,74,99,83,91,94,101,72,104,90,107,74,107,83,98,94,107,72,109,87,83,86,100,84]);
+const s2=pairs([100,120,75,97,96,169,98,147,103,141,84,120,93,167,116,158,87,129,97,145,93,135,86,96,76,147,97,133,72,123,72,123,72,125,70,74,76,107,67,120,95,125]);
+const s3=pairs([90,136,74,120,83,142,94,149,72,125,87,99,86,138,84,184,70,160,69,78,92,103,84,128,84,110,97,148,100,118,96,121,90,136,74,120,83,142,94,149,72,125]);
+const r4=[98,118,20,90,136,46,107,179,72,74,120,46,109,158,49,83,142,59,83,90,7,94,149,55,100,120,20,72,125,53,75,97,22,87,99,12,96,169,73,86,138,52,98,147,49,84,184,100,103,141,38,70,160,90,84,120,36,69,78,9,93,167,74,92,103,11,116,158,42,84,128,44,87,129,42,84,110,26,97,145,48,97,148,51,93,135,42,100,118,18,86,96,10,96,121,25,76,147,71,90,136,46,97,133,36,74,120,46,72,123,51,83,142,59,72,123,51,94,149,55,72,125,53,72,125,53];
+const rows4=[];for(let i=0;i<r4.length;i+=6)rows4.push(r4.slice(i,i+6));
+const ST={
+ex:{id:'ex',title:'Example One: Colds in three years',story:'A researcher wants to know whether males are less likely than females to develop a cold. Thirty subjects (17 males and 13 females) were followed for three years and their colds counted. The researcher hypothesized that males will develop fewer colds than females. Assume α = 0.05.',
+ l1:'Males (X₁)',l2:'Females (X₂)',x1:[3,8,6,7,4,9,2,5,7,11,10,8,7,6,7,8,5],x2:[8,8,7,10,11,4,3,7,6,8,4,10,6],ha:'lt',type:'i1',m1:'males',m2:'females'},
+s1:{id:'s1',title:'Study 1: Resting heart rates, teenage females vs. males',story:'Adult males tend to have lower resting heart rates than females. A sports physiologist tested whether the same holds for teenagers 14–17, hypothesizing that teenage males have lower resting heart rates than teenage females. 29 males and 29 females were randomly selected from PBS classes across the U.S.; each was measured for two minutes while seated and resting. Assume α = 0.05.',
+ l1:'Females (X₁)',l2:'Males (X₂)',x1:s1[0],x2:s1[1],ha:'gt',type:'i2',m1:'females',m2:'males'},
+s2:{id:'s2',title:'Study 2: Teenage females, resting vs. after jogging',story:'A sports physiologist hypothesized that the average heart rate of teenage females after jogging in place for three minutes would be significantly higher than their resting heart rate. 21 females ages 14–17 were randomly selected; heart rate was measured for two minutes at rest, then for two minutes right after jogging. Assume α = 0.05.',
+ l1:'Resting (X₁)',l2:'After jogging (X₂)',x1:s2[0],x2:s2[1],ha:'lt',type:'dep',m1:'resting',m2:'after jogging'},
+s3:{id:'s3',title:'Study 3: Teenage males, resting vs. after jogging',story:'A sports physiologist hypothesized that the average heart rate of teenage males after jogging in place for three minutes would be significantly higher than their resting heart rate. 21 males ages 14–17 were randomly selected; heart rate was measured for two minutes at rest, then for two minutes right after jogging. Assume α = 0.05.',
+ l1:'Resting (X₁)',l2:'After jogging (X₂)',x1:s3[0],x2:s3[1],ha:'lt',type:'dep',m1:'resting',m2:'after jogging'},
+s4:{id:'s4',title:'Study 4: Change in heart rate, females vs. males',story:'A sports physiologist hypothesized that the change in average heart rate before and after three minutes of jogging would be lower for teenage males than for teenage females. 21 males and 21 females ages 14–17 were randomly selected. Each was measured at rest and right after jogging in place for three minutes, and the change was calculated. Assume α = 0.05.',
+ l1:'Female change (X₁)',l2:'Male change (X₂)',x1:rows4.map(r=>r[2]),x2:rows4.map(r=>r[5]),ha:'gt',type:'i2',m1:'female change',m2:'male change',full:rows4}};
+const TYPES={i1:'Independent t-test 1 (unequal n, small samples)',i2:'Independent t-test 2 (equal sample sizes)',i3:'Independent t-test 3 (unequal n, both large)',dep:'Dependent (paired) t-test'};
+function solve(st){const a=st.x1,b=st.x2,n1=a.length,n2=b.length,m1=mean(a),m2=mean(b),v1=vari(a),v2=vari(b);let t,df,sD,sD2;
+if(st.type=='dep'){const D=a.map((x,i)=>x-b[i]);sD=D.reduce((p,q)=>p+q,0);sD2=D.reduce((p,q)=>p+q*q,0);const n=n1;t=Math.abs(sD)/Math.sqrt((n*sD2-sD*sD)/(n-1));df=n-1}
+else if(st.type=='i2'){t=Math.abs(m1-m2)/Math.sqrt((v1+v2)/n1);df=2*(n1-1)}
+else if(st.type=='i1'){t=Math.abs(m1-m2)/Math.sqrt(((n1-1)*v1+(n2-1)*v2)/(n1+n2-2)*((n1+n2)/(n1*n2)));df=n1+n2-2}
+else{t=Math.abs(m1-m2)/Math.sqrt(v1/n1+v2/n2);df=n1+n2-2}
+const L=lookup(df,.05,1);return {m1,m2,v1,v2,s1:Math.sqrt(v1),s2:Math.sqrt(v2),t,df,sD,sD2,crit:L.crit,alts:L.alts,row:L.row,rej:t>L.crit}}
+const near=(x,a,rel,ab)=>isFinite(x)&&Math.abs(x-a)<=Math.max(ab,Math.abs(a)*rel);
+
+function sheet(root,st){const A=solve(st),P=k=>st.id+'_'+k,dep=st.type=='dep';
+const tbl=st.full?`<table><thead><tr><th>#</th><th>F rest</th><th>F jog</th><th>F change</th><th>M rest</th><th>M jog</th><th>M change</th></tr></thead><tbody>${st.full.map((r,i)=>`<tr><td>${i+1}</td>${r.map((v,j)=>`<td class="${j==2||j==5?'use':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+:`<table><thead><tr><th>#</th><th>${st.l1}</th><th>${st.l2}</th></tr></thead><tbody>${Array.from({length:Math.max(st.x1.length,st.x2.length)},(_,i)=>`<tr><td>${i+1}</td><td>${st.x1[i]??''}</td><td>${st.x2[i]??''}</td></tr>`).join('')}</tbody></table>`;
+const f=(k,l,type='number')=>`<div class="fld" data-f="${k}"><label for="${P(k)}">${l}</label><input type="${type}" step="any" inputmode="decimal" id="${P(k)}" data-k="${P(k)}"><span class="mk" aria-live="polite"></span></div>`;
+const sel=(k,l,opts)=>`<div class="fld" data-f="${k}"><label for="${P(k)}">${l}</label><select id="${P(k)}" data-k="${P(k)}"><option value="">Choose…</option>${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select><span class="mk" aria-live="polite"></span></div>`;
+const stp=(n,title,body)=>`<div class="step" data-step="${n}"><h3><span>${n}</span>${title}</h3>${body}<div class="row"><button class="pri" data-chk="${n}">Check step ${n}</button><button data-show="${n}" hidden>Show answer</button></div></div>`;
+root.innerHTML=`<h3 style="margin-top:6px">${st.title}</h3><p>${st.story}</p><div class="prog" id="${P('prog')}">${[1,2,3,4,5,6,7].map(i=>`<i data-p="${i}">Step ${i}</i>`).join('')}</div>
+<div class="ws"><div class="data"><b>Data</b> <span class="small mute">(bpm unless noted)</span><div class="scroll">${tbl}</div><div class="row"><button data-copy>Copy data for Excel</button><span class="small" data-cmsg></span></div><p class="hint">μ₁ = mean of ${st.m1}, μ₂ = mean of ${st.m2}.</p></div>
+<div>
+${stp(1,'Hypotheses',`<label for="${P('h0')}">Null hypothesis (H₀) in words</label><textarea id="${P('h0')}" data-k="${P('h0')}"></textarea><label for="${P('haw')}">Alternative hypothesis (Hₐ) in words</label><textarea id="${P('haw')}" data-k="${P('haw')}"></textarea>
+<div class="g2">${sel('ha','Hₐ in symbols',[['gt','μ₁ > μ₂'],['lt','μ₁ < μ₂'],['ne','μ₁ ≠ μ₂']])}${sel('tails','So the test is…',[['1','One-tailed (directional)'],['2','Two-tailed (nondirectional)']])}</div>`)}
+${stp(2,'Level of significance',`<div class="g2">${f('alpha','α (alpha)')}</div>`)}
+${stp(3,'Mean, variance, standard deviation',`<div class="g2">${f('m1','x̄₁ (mean of '+st.m1+')')}${f('m2','x̄₂ (mean of '+st.m2+')')}${f('v1','s₁² (variance)')}${f('v2','s₂² (variance)')}${f('s1','s₁ (standard deviation)')}${f('s2','s₂ (standard deviation)')}</div><p class="hint">Round to the nearest thousandth.</p>`)}
+${stp(4,'Choose the t-test',`<div class="g2">${sel('type','Which t-test?',Object.entries(TYPES))}</div><label for="${P('why')}">Why?</label><textarea id="${P('why')}" data-k="${P('why')}" style="min-height:70px"></textarea>`)}
+${stp(5,'t-statistic and degrees of freedom',`${dep?`<div class="g2">${f('sD','ΣD (sum of differences, X₁ − X₂)')}${f('sD2','ΣD² (sum of squared differences)')}</div>`:''}<div class="g2">${f('t','t-statistic')}${f('df','Degrees of freedom (v)')}</div>`)}
+${stp(6,'Compare with the critical value',`<div class="g2">${f('crit','Critical value from the t-table')}${sel('dec','Decision',[['rej','Reject the null hypothesis'],['fail','Fail to reject the null hypothesis']])}</div><div class="fig mini" data-curve></div>`)}
+${stp(7,'Is it statistically significant?',`<div class="g2">${sel('sig','The results…',[['yes','ARE statistically significant'],['no','are NOT statistically significant']])}</div><label for="${P('concl')}">What do the results mean for the researcher's hypothesis?</label><textarea id="${P('concl')}" data-k="${P('concl')}"></textarea>`)}
+</div></div>`;
+const ANS={1:{ha:[st.ha],tails:['1']},2:{alpha:[0.05,0,0.0001]},3:{m1:[A.m1],m2:[A.m2],v1:[A.v1],v2:[A.v2],s1:[A.s1],s2:[A.s2]},4:{type:[st.type]},5:Object.assign(dep?{sD:[Math.abs(A.sD),'abs'],sD2:[A.sD2,0,0.5]}:{},{t:[A.t,.015,.01],df:[A.df,0,0]}),6:{crit:['crit'],dec:[A.rej?'rej':'fail']},7:{sig:[A.rej?'yes':'no']}};
+const fmt=v=>typeof v=='number'?(+v.toFixed(3)).toString():v;
+const showTxt={ha:{gt:'μ₁ > μ₂',lt:'μ₁ < μ₂'}[st.ha],tails:'One-tailed',type:TYPES[st.type],dec:A.rej?'Reject the null hypothesis':'Fail to reject the null hypothesis',sig:A.rej?'ARE statistically significant':'are NOT statistically significant',crit:A.crit.toFixed(3)+(A.alts[0]!==A.alts[1]?` (df ${A.df} isn’t listed; use the row for ${A.row})`:''),sD:fmt(A.sD)};
+const tries={};
+function okField(k,v,spec){if(spec[0]==='crit')return A.alts.some(c=>near(+v,c,0,0.0015));if(typeof spec[0]=='string')return v===spec[0];if(spec[1]==='abs')return near(Math.abs(+v),spec[0],0,0.001);const rel=spec[1]??0.004,ab=spec[2]??0.0015;return v!==''&&near(+v,spec[0],rel,ab)}
+function check(n,silent){const spec=ANS[n];let all=true;for(const k in spec){const box=root.querySelector(`[data-f="${k}"]`),el=$('#'+P(k)),v=el.value.trim(),ok=okField(k,v,spec[k]);all=all&&ok;if(silent&&v==='')continue;box.classList.toggle('ok',ok);box.classList.toggle('no',!ok);box.querySelector('.mk').textContent=ok?'✓ Correct':v===''?'Enter a value':'✗ Check this one'}
+const stepEl=root.querySelector(`[data-step="${n}"]`);stepEl.classList.toggle('done',all);root.querySelector(`[data-p="${n}"]`).classList.toggle('on',all);S[P('done'+n)]=all;
+if(!silent&&!all){tries[n]=(tries[n]||0)+1;if(tries[n]>=2)root.querySelector(`[data-show="${n}"]`).hidden=false}if(!silent)save();if(n==6||n==5)mini();return all}
+root.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+root.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const n=+b.dataset.show;for(const k in ANS[n]){const box=root.querySelector(`[data-f="${k}"]`);let m=box.querySelector('.ans');if(!m){m=document.createElement('span');m.className='hint ans';box.appendChild(m)}m.textContent='Answer: '+(showTxt[k]??fmt(ANS[n][k][0]))}});
+function mini(){const t=parseFloat($('#'+P('t')).value),c=parseFloat($('#'+P('crit')).value);curve(root.querySelector('[data-curve]'),{df:A.df,t:isFinite(t)?t:null,crit:isFinite(c)?c:null,tails:1})}
+root.querySelector('[data-copy]').onclick=async()=>{const txt=st.full?['F rest\tF jog\tF change\tM rest\tM jog\tM change',...st.full.map(r=>r.join('\t'))].join('\n'):[`${st.l1}\t${st.l2}`,...Array.from({length:Math.max(st.x1.length,st.x2.length)},(_,i)=>`${st.x1[i]??''}\t${st.x2[i]??''}`)].join('\n');const m=root.querySelector('[data-cmsg]');try{await navigator.clipboard.writeText(txt);m.textContent='Copied. Paste into cell A1.'}catch(e){m.textContent='Copy was blocked; select the table and copy it.'}};
+bind(root);[1,2,3,4,5,6,7].forEach(n=>{if(S[P('done'+n)])check(n,true)});mini();
+root.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>{if(/_(t|crit)$/.test(el.id))mini()}))}
+
+function bind(root){root.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(S[k]!=null)el.value=S[k];el.addEventListener('input',()=>{S[k]=el.value;save()})})}
+sheet($('#wsEx'),ST.ex);
+const SL=[['s1','Study 1'],['s2','Study 2'],['s3','Study 3'],['s4','Study 4']];
+function pick(id){S.study=id;save();$('#picker').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==id));sheet($('#wsSt'),ST[id])}
+$('#picker').innerHTML=SL.map(([id,n])=>`<button data-s="${id}" aria-pressed="false">${n}</button>`).join('');
+$('#picker').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.s));
+if(S.study)pick(S.study);else $('#wsSt').innerHTML='<p class="mute">Pick your assigned study above to load its data and worksheet.</p>';
+
+/* terms */
+const TERMS=[['Alternative hypothesis','What the experimenter expects or hopes is true before the experiment; also called the research hypothesis.'],['Confounding variable','A variable not accounted for in the design that varies with the dependent variable and muddies the effect of the independent variable.'],['Controlled, randomized experiment','Participants are randomly chosen and randomly assigned to groups (usually treatment and placebo). The strongest design for showing causation.'],['Correlation','How strongly two variables are related.'],['Degrees of freedom','The number of observations minus the values that limit their freedom to vary (for example, n − 1).'],['Dependent t-test','Compares the means of two groups made of the same or matched participants; also called a paired t-test.'],['Dependent variable','The measured outcome expected to change with the independent variable; also called the response variable.'],['Directional alternative hypothesis','Predicts which mean will be larger, such as μ₁ > μ₂. Leads to a one-tailed test.'],['Double-blind experiment','Neither the participant nor the person giving the treatment knows who is in the treatment or control group.'],['Experimental study','All variables are controlled by the researcher so that changing the independent variable causes a direct change in the dependent variable.'],['Independent t-test','Compares the means of two separate groups tested on the same dependent variable.'],['Independent variable','The variable the experimenter changes; also called the treatment variable.'],['Mean','The arithmetic average of a set of scores.'],['Median','The middle score: half the scores are above it and half below.'],['Mode','The score that occurs most often.'],['Nondirectional alternative hypothesis','Predicts the means differ without saying which is larger (μ₁ ≠ μ₂). Leads to a two-tailed test.'],['Null hypothesis','The starting assumption that the treatment has no effect or the variables are unrelated.'],['Observational study','Researchers observe or measure outcomes without trying to change them.'],['P value','The probability that the experiment’s results are due to chance.'],['Reliability','How likely the same experiment is to give the same results when repeated.'],['Replication','Repeating an experiment, often by different researchers, to see if the results hold up.'],['Single-blind experiment','The participant doesn’t know whether they are in the treatment or control group.'],['Standard deviation','A measure of how spread out data are around the mean.'],['Statistically significant','The difference is larger than chance alone would likely produce, so the null hypothesis is rejected.'],['Statistically nonsignificant','The difference is not larger than chance would produce, so there isn’t enough evidence to reject the null hypothesis.'],['Triple-blind experiment','The participant, the treatment allocator, and the person collecting responses all don’t know group assignments.'],['Validity','How well a result holds up against errors in sampling or measurement.'],['Variance','The spread of data around the mean; the square of the standard deviation.']];
+function terms(){const q=$('#tq').value.toLowerCase().trim();const r=TERMS.filter(([a,b])=>!q||(a+' '+b).toLowerCase().includes(q));$('#termList').innerHTML=r.length?r.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join(''):'<p class="mute">No matching terms.</p>'}
+$('#tq').oninput=terms;terms();
+
+/* conclusion */
+const CQ=['What is the purpose of statistically analyzing study data?','Why should you calculate the mean and standard deviation for sample data?','What is the purpose of using a t-test when analyzing study data?','How do you decide which type of t-test is the most appropriate for the study data you want to analyze?','What does it mean if the t-test shows that the results are not statistically significant?','What does it mean that the results are not statistically significant for this study (Example One)?','What do the results of your assigned study mean?'];
+$('#cq').innerHTML=CQ.map((q,i)=>`<div class="q"><label for="cq${i}">Question ${i+1}. ${q}</label><textarea id="cq${i}" data-k="cq${i}"></textarea></div>`).join('');bind($('#cq'));bind($('header'));
+
+/* output */
+function sheetOut(id,label){const g=k=>(S[id+'_'+k]??'').toString().trim()||'—',st=ST[id];const ok=[1,2,3,4,5,6,7].filter(n=>S[id+'_done'+n]).length;
+const opt={ha:{gt:'μ1 > μ2',lt:'μ1 < μ2',ne:'μ1 ≠ μ2'},tails:{1:'one-tailed',2:'two-tailed'},type:TYPES,dec:{rej:'Reject H0',fail:'Fail to reject H0'},sig:{yes:'ARE significant',no:'are NOT significant'}};const o=(k)=>opt[k][S[id+'_'+k]]||'—';
+return `${label}: ${st.title}  (steps checked correct: ${ok}/7)\n1. H0: ${g('h0')}\n   Ha: ${g('haw')}  [${o('ha')}, ${o('tails')}]\n2. α = ${g('alpha')}\n3. x̄1 = ${g('m1')}, x̄2 = ${g('m2')}; s1² = ${g('v1')}, s2² = ${g('v2')}; s1 = ${g('s1')}, s2 = ${g('s2')}\n4. ${o('type')}. Why: ${g('why')}\n5. ${st.type=='dep'?`ΣD = ${g('sD')}, ΣD² = ${g('sD2')}; `:''}t = ${g('t')}, df = ${g('df')}\n6. Critical value = ${g('crit')}; ${o('dec')}\n7. Results ${o('sig')}. ${g('concl')}`}
+function renderOut(){const g=k=>(S[k]??'').toString().trim()||'—';let t=`Activity 2.1.3 Making Results Meaningful\nName: ${g('name')}   Period: ${g('period')}\n\n`+sheetOut('ex','PART I')+'\n\n'+(S.study?sheetOut(S.study,'PART II'):'PART II: no study chosen yet')+'\n\nCONCLUSION\n'+CQ.map((q,i)=>`${i+1}. ${q}\n${g('cq'+i)}`).join('\n\n');$('#out').textContent=t}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').textContent);$('#copyMsg').textContent='Copied. Paste it into your journal.'}catch(e){const r=document.createRange();r.selectNodeContents($('#out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copyMsg').textContent='Copy was blocked. Your work is selected: press Ctrl+C or Cmd+C.'}};
+/* PDF */
+function makePdf(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
+const clean=t=>String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/–/g,'-').replace(/—/g,'--').replace(/•/g,'-').replace(/μ/g,'mu').replace(/α/g,'alpha').replace(/Σ/g,'Sum ').replace(/≠/g,'!=').replace(/₁/g,'1').replace(/₂/g,'2').replace(/₀/g,'0').replace(/ₐ/g,'a').replace(/x̄/g,'x-bar').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'?');
+const doc=new J({unit:'pt',format:'letter'}),W=612,H=792,M=54,TW=W-2*M;let y=M;const nl=h=>{if(y+h>H-M){doc.addPage();y=M}};
+doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Activity 2.1.3 Making Results Meaningful',M,y+4);y+=26;
+doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(90);
+doc.text(clean(`Name: ${(S.name||'').trim()||'-'}     Period: ${(S.period||'').trim()||'-'}     Date: ${new Date().toLocaleDateString()}`),M,y);y+=10;
+doc.setDrawColor(207,31,58);doc.setLineWidth(2);doc.line(M,y,W-M,y);y+=20;doc.setTextColor(20);
+for(const raw of $('#out').textContent.split('\n').slice(2)){const l=clean(raw);if(!l.trim()){y+=6;continue}
+if(/^(PART I|PART II|CONCLUSION)/.test(l)){nl(34);y+=6;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(207,31,58);for(const w of doc.splitTextToSize(l,TW)){nl(17);doc.text(w,M,y);y+=17}doc.setTextColor(20);y+=2;continue}
+doc.setFont('helvetica','normal');doc.setFontSize(11);for(const w of doc.splitTextToSize(l,TW)){nl(15);doc.text(w,M,y);y+=15}}
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(9);doc.setTextColor(130);doc.text(`Page ${i} of ${n}`,W-M,H-28,{align:'right'})}
+return doc.output('blob')}
+let dl=null;try{window.claude&&claude.use&&claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+$('#pdf').onclick=async()=>{const msg=$('#copyMsg');renderOut();const blob=makePdf();if(!blob){msg.textContent='The PDF tool didn’t load. Check your connection and reload the page, or use Copy instead.';return}
+const who=(S.name||'').trim().replace(/[^A-Za-z0-9 _.-]/g,'').trim();const filename=`Making Results Meaningful${who?' - '+who:''}.pdf`;
+if(dl){try{await dl.save({filename,data:blob});msg.textContent='PDF saved. Turn it in where your teacher asked.'}catch(e){msg.textContent=e&&e.code==='declined'?'Download canceled.':e&&e.code==='host_unavailable'?'This app can’t save files. Open the page in a browser or on a computer.':'The download didn’t work here. Try again, or use Copy instead.'}return}
+try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent='PDF downloaded. Check your Downloads folder.'}catch(e){msg.textContent='The download was blocked here. Use Copy instead.'}};
+$('#clr').onclick=()=>{$('#clrDlg').hidden=false};$('#clrNo').onclick=()=>{$('#clrDlg').hidden=true};
+$('#clrYes').onclick=()=>{S={};save();location.reload()};
+renderOut();
+}
+</script>
+</body>
+</html>

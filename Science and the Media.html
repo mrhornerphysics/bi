@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science and the Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newsroom fact-check desk — crisp, direct, a little skeptical.
+   IDEA: the page behaves like a fact-checker's marked-up proof: claims get red pen, truth gets blue.
+   PICTURE: live graphs students can "fix" (rescale, re-axis) — the misleading chart is the hero.
+   COLOUR and TYPE: newsprint white, ink black, fact-check red, correction blue; Oswald headlines, Source Sans body.
+   LAYOUT: one column of numbered desk "stations", full-width bands, sticky section links above 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--paper:light-dark(#f3f4f6,#1b1f24);--ink:light-dark(#14171a,#eceef1);--mute:light-dark(#5b636b,#a3abb4);--line:light-dark(#d9dde2,#2f353d);--red:light-dark(#c8202a,#ff5a5f);--blue:light-dark(#1d5fae,#6aa8ff);--ok:light-dark(#1d7a46,#4cc987);--hi:light-dark(#fff1a8,#4a4210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--paper)}
+p{max-width:70ch}.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea,input[type=text],input[type=number],select{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+label{font-weight:600;display:block;margin:12px 0 4px}
+a{color:var(--blue)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:6px solid var(--ink)}
+.mast{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+.hero h1{font-size:clamp(38px,5.4vw,56px)}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:600 15px Oswald,sans-serif;padding:2px 10px;transform:rotate(-3deg);margin-bottom:14px}
+.goals{padding-left:1.1em;margin:.6em 0}.goals li{margin:.25em 0}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.ex1{border:2px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pair .fig{min-height:250px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.claim{font:600 19px Oswald,sans-serif;border-left:6px solid var(--red);padding:6px 12px;margin:0 0 12px;background:var(--paper)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+@media(max-width:600px){.pair,.who{grid-template-columns:1fr}}
+</style>
+<header class="band top">
+<div class="wrap">
+  <div class="mast"><span>Biomedical Innovation · Problem 2</span><span>Activity 2.1.2</span></div>
+  <div class="hero">
+    <div>
+      <span class="stamp">FACT-CHECK DESK</span>
+      <h1>Science and the Media</h1>
+      <p>Ads and news stories are full of "scientifically proven" claims. Your job here is to catch how numbers get bent, and then judge real studies for yourself.</p>
+      <ul class="goals">
+        <li>Spot the ways statistics can be used to manipulate data or mislead.</li>
+        <li>Present information clearly in writing and out loud.</li>
+        <li>Compare how popular media and scientific journals present data.</li>
+      </ul>
+      <div class="who">
+        <div><label for="sName">Name</label><input type="text" id="sName" data-k="name" autocomplete="name"></div>
+        <div><label for="sPer">Period</label><input type="text" id="sPer" data-k="period"></div>
+      </div>
+      <p class="small mute">Your answers save in this browser as you type. Use <b>Copy my responses</b> at the bottom to paste them into your journal or turn them in.</p>
+    </div>
+    <div class="ex1">
+      <p class="claim">"Our profits grew far faster than our competitor's." — Prosthetic, Inc. annual report</p>
+      <div class="pair">
+        <div><b>Prosthetic, Inc.</b><div class="fig" id="g1a"></div></div>
+        <div><b>Orthotics and Prosthetics</b><div class="fig" id="g1b"></div></div>
+      </div>
+      <div class="ctrl">
+        <button class="pri" id="fix1" aria-pressed="false">Put both on the same scale</button>
+        <span class="small mute" id="fix1msg">Example 1: look at the y-axes before you believe the claim.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+
+<style>
+nav.sec{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);padding:8px 0}nav.sec a:hover{color:var(--red)}
+@media(min-width:900px){nav.sec{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:64px}
+</style>
+<nav class="sec" aria-label="Sections">
+  <a href="#part1">1 · Brainstorm</a><a href="#guide">2 · Field guide</a><a href="#match">3 · Match A–M</a><a href="#lab">4 · Number lab</a><a href="#sell">5 · Sell it</a><a href="#critique">6 · Article critique</a><a href="#conclude">7 · Conclusion</a><a href="#mine">My responses</a>
+</nav>
+
+<style>
+.card{border:1.5px solid var(--line);border-radius:12px;padding:18px;background:var(--bg);margin-top:18px}
+.ex{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:22px}
+.reveal{border-left:5px solid var(--blue);background:var(--paper);padding:12px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+.reveal[hidden]{display:none}
+.bignum{font:600 clamp(40px,7vw,64px)/1 Oswald,sans-serif;color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:6px}.legend i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:5px}
+@media(max-width:760px){.ex{grid-template-columns:1fr}}
+</style>
+<section class="band" id="part1">
+<div class="wrap">
+  <h2>1 · Brainstorm: what's misleading here?</h2>
+  <p>Steps 1–5. Each example uses statistics to mislead. Write how it misleads <b>before</b> you open the answer, then share with a classmate.</p>
+
+  <div class="card"><div class="ex">
+    <div>
+      <h3>Example 1: Two profit graphs</h3>
+      <p>Prosthetic, Inc. makes a popular prosthetic arm, and Orthotics and Prosthetics is its leading competitor. In its annual report, Prosthetic, Inc. claimed its profits rose far more than the competitor's from 1998 to 2009, and showed the two graphs at the top of this page.</p>
+      <p class="small mute">Both companies reported $1.1M (1998), $1.1M (2000), $2.0M (2005), $2.9M (2009).</p>
+    </div>
+    <div>
+      <label for="b1">How does Example 1 mislead?</label><textarea id="b1" data-k="b1"></textarea>
+      <button data-rev="r1">Compare with answer</button>
+      <div class="reveal" id="r1" hidden>The two companies' profits are essentially identical. The competitor's graph uses a much larger y-axis range (marked every $5 million instead of every $1 million), so its line looks flat. Press <b>Put both on the same scale</b> at the top to see the truth.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="ex">
+    <div>
+      <h3>Example 2: The "average" blood sugar</h3>
+      <p>ABC.com, a site claiming to report important health data, said the average American's blood sugar before meals is:</p>
+      <div class="bignum">142 mg/dL</div>
+      <p>It concluded that most Americans have undiagnosed diabetes or are prediabetic.</p>
+    </div>
+    <div>
+      <label for="b2">How does Example 2 mislead?</label><textarea id="b2" data-k="b2"></textarea>
+      <button data-rev="r2">Compare with answer</button>
+      <div class="reveal" id="r2" hidden>The site never said which "average" it used or how many people were in the study. It was the <b>mean</b> of only <b>four people</b>. Three were in the normal range, and one person at 240 mg/dL dragged the mean up, so 75% of the group was well below the reported "average." The <b>median</b> would have been a better choice, and four people can't represent all Americans anyway.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="ex">
+    <div>
+      <h3>Example 3: The "safest" vehicle</h3>
+      <p>A local news station reported a study finding that motorcycles are the safest vehicles to drive and passenger cars the most dangerous, using this graph of vehicles involved in fatal crashes.</p>
+      <div class="fig" id="g3" style="min-height:280px"></div>
+      <div class="legend" id="lg3"></div>
+      <p class="small mute">Redrawn from the activity's description of the graph; values are approximate.</p>
+    </div>
+    <div>
+      <label for="b3">How does Example 3 mislead?</label><textarea id="b3" data-k="b3"></textarea>
+      <button data-rev="r3">Compare with answer</button>
+      <div class="reveal" id="r3" hidden>The graph leaves out key information: how many of each vehicle are on the road and how far they're driven. There are far fewer motorcycles than passenger cars, so raw crash counts say nothing about safety. Rates, such as fatal crashes per 100 million miles traveled or per 100,000 registered vehicles, tell the real story, and by those measures passenger cars are involved in <b>fewer</b> fatal crashes than the other vehicles.</div>
+    </div>
+  </div></div>
+</div>
+</section>
+
+<style>
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.gcols h3{border-bottom:3px solid var(--ink);padding-bottom:6px}
+.fal{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fal b.n{font:600 18px Oswald,sans-serif;color:var(--red)}
+.note{background:var(--hi);padding:10px 14px;border-radius:8px;margin-top:14px}
+@media(max-width:760px){.gcols{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="guide">
+<div class="wrap">
+  <h2>2 · Field guide: ways statistics get misused</h2>
+  <p>Step 6–7. Read each description, then add notes in your own words. You'll use these numbers in the matching task.</p>
+  <div class="gcols"><div><h3>Biased study design</h3><div id="gA"></div>
+    <p class="note small">A <b>sample</b> is a representative part of a population whose properties are studied to learn about the whole.</p></div>
+    <div><h3>Data manipulation</h3><div id="gB"></div></div></div>
+  <div class="card">
+    <h3>Mean, median and mode</h3>
+    <p>"Average" is a loose word. The <b>mean</b> (sum ÷ count) is the most common, but extreme values skew it. The <b>median</b> (middle value when sorted) ignores extremes, so use it when the data has outliers. The <b>mode</b> (most frequent value) is useful for categorical data. Try it in the Number lab below.</p>
+  </div>
+  <label for="gnotes">My notes on the field guide</label><textarea id="gnotes" data-k="gnotes"></textarea>
+</div>
+</section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.mc{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.mc h3{margin:0;display:flex;gap:10px;align-items:center}.mc h3 span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:18px}
+.mc p{margin:0;font-size:16px}.mc .fig{min-height:170px}
+.mc.right{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}.mc.wrong{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.fb{font-size:15px;font-weight:600}.mc.right .fb{color:var(--ok)}.mc.wrong .fb{color:var(--red)}
+.score{font:600 22px Oswald,sans-serif}
+.twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+</style>
+<section class="band" id="match">
+<div class="wrap">
+  <h2>3 · Match each example to its misuse</h2>
+  <p>Step 8. Choose the field-guide description that fits each Example A–M. Some descriptions are used by more than one example. Then press <b>Check my matches</b>.</p>
+  <div class="ctrl"><button class="pri" id="chk">Check my matches</button><button id="rst">Clear matches</button><span class="score" id="score" aria-live="polite"></span></div>
+  <div class="mgrid" id="mgrid"></div>
+  <p class="small mute">Company Y graphs are illustrations drawn for this page.</p>
+</div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat div{background:var(--paper);border-radius:10px;padding:10px 12px}.stat b{display:block;font:600 clamp(22px,3vw,30px) Oswald,sans-serif;white-space:nowrap}
+.stat .m b{color:var(--red)}.stat .d b{color:var(--blue)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.risk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:10px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line)}.dots i.c{background:var(--red)}.dots i.s{background:var(--blue)}
+@media(max-width:760px){.lab{grid-template-columns:1fr}.risk{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="lab">
+<div class="wrap">
+  <h2>4 · Number lab</h2>
+  <p>Two tricks from the field guide, live. Move the numbers and watch the headline change.</p>
+  <div class="lab">
+    <div class="card">
+      <h3>Mean vs. median (Example A)</h3>
+      <p class="small">Neighborhood Y has 11 houses. Drag the slider to change the price of the most expensive house.</p>
+      <div class="fig" id="gHouse" style="min-height:150px"></div>
+      <label for="mansion">Most expensive house: <span id="mv"></span></label>
+      <input type="range" id="mansion" min="233000" max="5000000" step="1000" value="1800000">
+      <div class="stat"><div class="m">Mean<b id="mean"></b></div><div class="d">Median<b id="med"></b></div></div>
+      <p class="small" id="houseMsg"></p>
+    </div>
+    <div class="card">
+      <h3>Relative vs. absolute risk (Example D)</h3>
+      <p class="small">A "miracle drug" trial. Change the numbers to see how the same result can sound huge or tiny.</p>
+      <div class="risk">
+        <div><label for="rN">People in trial</label><input type="number" id="rN" min="10" max="100000" value="100"></div>
+        <div><label for="rE">Expected cases without drug</label><input type="number" id="rE" min="0" value="2"></div>
+        <div><label for="rA">Actual cases on drug</label><input type="number" id="rA" min="0" value="1"></div>
+      </div>
+      <div class="stat"><div class="m">Relative risk reduction<b id="rrr"></b></div><div class="d">Absolute risk reduction<b id="arr"></b></div></div>
+      <p class="small" id="riskMsg"></p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="small mute">First 100 people shown: red = cases prevented, blue = cases that still happened.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<style>
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px 16px}
+.picks label{font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:0;padding:8px 0;min-height:44px}
+.picks input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.slides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.slide{aspect-ratio:16/10;border:2px solid var(--ink);border-radius:8px;padding:12px;overflow:auto;font-size:14px;background:var(--bg)}
+.slide h4{margin:0 0 6px;font:600 16px Oswald,sans-serif}.slide .t{color:var(--blue)}.slide .l{color:var(--red)}
+@media(max-width:760px){.slides{grid-template-columns:1fr}}
+</style>
+<section class="band" id="sell">
+<div class="wrap">
+  <h2>5 · Sell it: a misleading pitch</h2>
+  <p>Steps 9–12. In a group of 3–4, invent a product or medical intervention. Plan a pitch of <b>no more than three slides</b> that uses <b>at least three</b> statistical fallacies, then follow up with the true numbers and explain how you manipulated them.</p>
+  <div class="card">
+    <label for="pName">Product or medical intervention</label><input type="text" id="pName" data-k="pName">
+    <label for="pGroup">Group members</label><input type="text" id="pGroup" data-k="pGroup">
+    <label>Fallacies we'll use (pick at least 3) <span class="small mute" id="pickCount"></span></label>
+    <div class="picks" id="picks"></div>
+    <div id="pitchRows"></div>
+  </div>
+  <h3 style="margin-top:22px">Slide preview</h3>
+  <div class="slides" id="slides"></div>
+  <p class="small mute">When you've presented, check it off on your Mission Completion Tasks. Need ideas? See <a href="https://instructional-resources.pltw.org/PLTW_High_School/General_Student_Resources/Exports/Brainstorming_Solutions/index.html">Brainstorming Solutions</a>.</p>
+</div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.stars{display:flex;gap:6px}.stars button{min-width:44px;padding:6px}.stars button.on{background:var(--red);border-color:var(--red);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{font-family:Oswald,sans-serif;font-weight:500}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<section class="band alt" id="critique">
+<div class="wrap">
+  <h2>6 · Article critique: media vs. journal</h2>
+  <p>Steps 13–16. Find <b>two popular-media articles</b> that report an experimental or observational study (try <a href="https://www.usatoday.com/">USA Today</a>, <a href="https://www.chicagotribune.com/">Chicago Tribune</a>, <a href="https://www.latimes.com/">LA Times</a>, <a href="https://www.scientificamerican.com/">Scientific American</a> or <a href="https://www.cnn.com/">CNN</a>) and <b>two journal articles</b> from <a href="https://pubmed.ncbi.nlm.nih.gov/">PubMed</a>. On PubMed, use the <i>Text availability → Free full text</i> filter. Some questions won't have an answer in every article; do your best.</p>
+  <div class="tabs" role="tablist" id="artTabs"></div>
+  <div class="card" id="artForm" role="tabpanel"></div>
+  <h3 style="margin-top:22px">Side by side</h3>
+  <div class="scroll"><table class="stack" id="cmp"><thead><tr><th>Article</th><th>Study type</th><th>Subjects</th><th>Bias controls</th><th>Results</th><th>Credibility</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<style>.q{margin-top:18px}.q label{font-family:Oswald,sans-serif;font-weight:500;font-size:19px}</style>
+<section class="band" id="conclude">
+<div class="wrap">
+  <h2>7 · Conclusion</h2>
+  <p>Answer Question 1 after the matching task (Step 9); answer the rest after your article critique.</p>
+  <div id="cq"></div>
+</div>
+</section>
+
+<style>
+.mine{border-top:6px solid var(--ink)}
+#out{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:14px;max-height:360px;overflow:auto;font-size:14px}
+.dlg{border:2px solid var(--red);border-radius:10px;padding:12px 14px;margin-top:12px}.dlg[hidden]{display:none}
+</style>
+<section class="band mine" id="mine">
+<div class="wrap">
+  <h2>My responses</h2>
+  <p>Everything you've written, in one place. Download it as a PDF to turn in, or copy it into your Biomedical Innovation Journal.</p>
+  <div class="ctrl"><button class="pri" id="pdf">Download my responses (PDF)</button><button id="copy">Copy my responses</button><button id="clr">Start over</button><span class="small" id="copyMsg" aria-live="polite"></span></div>
+  <div class="dlg" id="clrDlg" hidden><p><b>Erase everything on this page?</b> This can't be undone.</p><div class="ctrl"><button class="pri" id="clrYes">Yes, erase</button><button id="clrNo">Keep my work</button></div></div>
+  <div id="out" style="margin-top:14px"></div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='bi212-science-media';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderOut()};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- chart ---------- */
+function chart(el,o){const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const sm=W<300;const L=o.noY?14:(sm?40:50),R=12,T=12,B=o.noX?16:30;const iw=W-L-R,ih=H-T-B;
+const [x0,x1]=o.x,[y0,y1]=o.y;const X=v=>L+(v-x0)/(x1-x0)*iw,Y=v=>T+ih-(v-y0)/(y1-y0)*ih;let s='';
+const ink=css('--ink'),line=css('--line'),mute=css('--mute');
+if(!o.noY)for(const t of o.yt){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${line}"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="${mute}">${o.yf(t)}</text>`}
+s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${T+ih}" stroke="${ink}"/><line x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}" stroke="${ink}"/>`;
+if(!o.noX)for(const t of o.xt.filter((t,i)=>!sm||i%2==0))s+=`<text x="${X(t)}" y="${H-10}" text-anchor="middle" font-size="12" fill="${mute}">${o.xf?o.xf(t):t}</text>`;
+for(const se of o.s){const c=css(se.c)||se.c;s+=`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${se.p.map(([a,b])=>X(a)+','+Y(b)).join(' ')}"/>`+se.p.map(([a,b])=>`<circle cx="${X(a)}" cy="${Y(b)}" r="3.5" fill="${c}"/>`).join('')}
+el.innerHTML=`<svg role="img" aria-label="${esc(o.lab||'graph')}">${s}</svg>`};
+draw();(el._ro||(el._ro=new ResizeObserver(draw))).observe(el);el._draw=draw}
+const M=v=>'$'+(+v.toFixed(1))+'M';
+
+/* Example 1 */
+const ex1=[[1998,1.1],[2000,1.1],[2005,2],[2009,2.9]];
+const g1=(big)=>{chart($('#g1a'),{x:[1998,2009],y:[0,3],yt:[0,1,2,3],yf:M,xt:[1998,2002,2006,2009],s:[{c:'--red',p:ex1}],lab:'Prosthetic Inc profits'});
+chart($('#g1b'),{x:[1998,2009],y:[0,big?15:3],yt:big?[0,5,10,15]:[0,1,2,3],yf:M,xt:[1998,2002,2006,2009],s:[{c:'--blue',p:ex1}],lab:'Orthotics and Prosthetics profits'})};
+let fixed=false;g1(true);
+$('#fix1').onclick=()=>{fixed=!fixed;g1(!fixed);$('#fix1').setAttribute('aria-pressed',fixed);$('#fix1').textContent=fixed?'Show the original graphs':'Put both on the same scale';$('#fix1msg').textContent=fixed?'Same scale, same story: the profits are identical.':'Example 1: look at the y-axes before you believe the claim.'};
+
+/* Example 3 */
+const yrs=[1994,1996,1998,2000,2002,2004,2005,2006,2008];
+const V=[['Passenger cars','--red',[30000,29000,27500,26000,25500,24000,23500,22500,20000]],['Light trucks','--blue',[17000,18500,19500,20500,21500,22500,23000,22000,18500]],['Large trucks','--mute',[5000,4950,4900,4900,4850,4900,4900,4850,4800]],['Motorcycles','--ok',[3000,3000,3200,3500,3800,4200,4500,4700,5000]]];
+chart($('#g3'),{x:[1994,2008],y:[0,32000],yt:[0,10000,20000,30000],yf:v=>(v/1000)+'k',xt:[1994,1998,2002,2006,2008],s:V.map(([n,c,d])=>({c,p:yrs.map((y,i)=>[y,d[i]])})),lab:'Vehicles involved in fatal crashes, 1994 to 2008'});
+$('#lg3').innerHTML=V.map(([n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('');
+
+document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const r=$('#'+b.dataset.rev);r.hidden=!r.hidden;b.textContent=r.hidden?'Compare with answer':'Hide answer'});
+
+/* ---------- field guide ---------- */
+const F=[
+['A','Sample is not representative of the whole population being studied.'],
+['A','Sample size is too small to accurately represent the population.'],
+['A','Study design is flawed.'],
+['A','Survey questions are worded so participants are more likely to answer a certain way.'],
+['B','Researcher over-generalizes the conclusions drawn from the results.'],
+['B','Unfavorable data is not presented.'],
+['B','Values such as percentages are given without showing what the numbers actually mean.'],
+['B','Causation is implied when the study only found a correlation.'],
+['B','An inappropriate average is used (often the mean when the median fits better).'],
+['B','Graph is truncated so it shows a smaller range.'],
+['B','Graph proportions are changed to alter how the data looks.'],
+['B','Graph axes are not properly labeled.']];
+const fl=i=>`${i+1}. ${F[i][1]}`;
+$('#gA').innerHTML=F.map((f,i)=>f[0]=='A'?`<div class="fal"><b class="n">${i+1}</b><span>${f[1]}</span></div>`:'').join('');
+$('#gB').innerHTML=F.map((f,i)=>f[0]=='B'?`<div class="fal"><b class="n">${i+1}</b><span>${f[1]}${i>8?'':''}</span></div>`:'').join('');
+
+/* ---------- matching ---------- */
+const E=[
+['A','A report says the average house price in Neighborhood Y is $312,910. That is the mean, and 10 of the 11 houses are worth much less. Prices: 94,000; 105,000; 110,000; 150,000; 175,000; 181,000; 189,000; 200,000; 205,000; 233,000; 1,800,000.',8,'The single $1.8M house drags the mean up. The median ($181,000) describes this neighborhood far better.'],
+['B','A wrinkle cream label says an independent study found it reduces wrinkles. Actually two studies were done: one found a decrease in some people, the other found no difference between treatment and control groups.',5,'The study that showed no effect was left out.'],
+['C','A researcher asks: "Knowing that brushing and flossing prevents tooth decay, how often do you brush and floss your teeth?"',3,'The question tells people the "right" answer, which pushes them to over-report.'],
+['D','A "miracle drug" is said to cut breast cancer risk in half. In a trial of 100 people, 2 were expected to develop cancer and 1 did. That is a 50% relative reduction but only a 1% absolute reduction.',6,'"Half" sounds huge; the absolute change is 1 in 100. Try it in the Number lab.'],
+['E','A report says ice cream leads to more children drowning at the beach, based on a cross-sectional study that found a correlation between ice cream sales and drownings.',7,'Both rise on hot summer days. Correlation is not causation.'],
+['F','Tobacco consultants cite a study that began in 1959 comparing people with smoking vs. nonsmoking spouses, and find little link between secondhand smoke and disease. In 1959 almost everyone was exposed to secondhand smoke.',2,'There was no truly "unexposed" comparison group, so the design could never detect the effect.'],
+['G','A study finds a coin started heads up lands heads up 80% of the time, but it was tossed only 20 times. A 500-toss study found about 50%.',1,'Twenty tosses is far too few; the larger sample shows the true pattern.'],
+['H','A study of alumni salaries 20 years after graduation includes only people whose contact information is known and who are willing to answer honestly.',0,'The people who respond are not a random cross-section of all alumni.'],
+['I','A competitor says an experimental treatment worked but caused dangerous increases in blood pressure. In the actual study, only a very small percentage of the large treatment group had higher blood pressure.',4,'A rare side effect is stretched into a general conclusion about the treatment.'],
+['J','A study reports that 80% of Americans prefer beef to pork, but it surveyed people living where cattle ranching is a major industry.',0,'Those people do not represent all Americans.'],
+['K','Company Y reports profits to investors. Of two versions of the same graph, they chose the stretched one because the profit line looks steeper.',10,'Same data; changing the graph’s proportions makes growth look more dramatic.'],
+['L','The left graph shows profits for 2001–2002 and the right graph shows 2000–2001, but neither graph shows which years it covers.',11,'Without labeled axes, readers can’t tell what they’re comparing.'],
+['M','The original graph showed profits from $0 to $4 million. This version shows only $1 million to $2.8 million, so the rise looks much steeper.',9,'Cutting off the bottom of the y-axis exaggerates the change.']];
+const cy=[[1998,1.2],[1999,1.25],[2000,1.3],[2001,1.42],[2002,1.5],[2003,1.6],[2004,1.72],[2005,1.85],[2006,2.0],[2007,2.2],[2008,2.4],[2009,2.6]];
+const opts=`<option value="">Choose a description…</option>`+F.map((f,i)=>`<option value="${i}">${esc(fl(i))}</option>`).join('');
+$('#mgrid').innerHTML=E.map(([k,t])=>`<div class="mc" id="mc${k}"><h3><span>${k}</span>Example ${k}</h3>${k=='K'?'<div class="twin"><div class="fig" id="gK1"></div><div class="fig" id="gK2"></div></div>':k=='L'?'<div class="twin"><div class="fig" id="gL1"></div><div class="fig" id="gL2"></div></div>':k=='M'?'<div class="twin"><div class="fig" id="gM1"></div><div class="fig" id="gM2"></div></div>':''}<p>${esc(t)}</p><label for="sel${k}" class="small">This is an example of…</label><select id="sel${k}" data-k="m${k}">${opts}</select><div class="fb" aria-live="polite"></div></div>`).join('');
+const base={x:[1998,2009],xt:[1998,2003,2009],s:[{c:'--red',p:cy}]};
+chart($('#gK1'),{...base,y:[0,4],yt:[0,2,4],yf:M,lab:'Original proportions'});
+$('#gK2').style.cssText='min-height:170px;width:62%;margin:0 auto';chart($('#gK2'),{...base,y:[0,4],yt:[0,2,4],yf:M,xt:[1998,2009],lab:'Stretched proportions'});
+chart($('#gL1'),{x:[0,12],y:[0,3],yt:[0,1,2,3],yf:M,noX:true,xt:[],s:[{c:'--red',p:[[0,1.42],[4,1.44],[8,1.47],[12,1.5]]}],lab:'Profits, years unlabeled'});
+chart($('#gL2'),{x:[0,12],y:[1.28,1.44],yt:[1.3,1.35,1.4],yf:M,noX:true,xt:[],s:[{c:'--red',p:[[0,1.3],[4,1.33],[8,1.38],[12,1.42]]}],lab:'Profits, years unlabeled'});
+chart($('#gM1'),{...base,y:[0,4],yt:[0,1,2,3,4],yf:M,lab:'Original, 0 to 4 million'});
+chart($('#gM2'),{...base,y:[1,2.8],yt:[1,1.6,2.2,2.8],yf:M,lab:'Truncated, 1 to 2.8 million'});
+function check(){let n=0;for(const [k,,a,why] of E){const c=$('#mc'+k),v=$('#sel'+k).value,fb=c.querySelector('.fb');c.classList.remove('right','wrong');if(v===''){fb.textContent='';continue}
+const ok=+v===a;if(ok)n++;c.classList.add(ok?'right':'wrong');fb.textContent=ok?'Correct. '+why:'Not quite. Reread the field guide and try again.'}
+$('#score').textContent=`${n} / 13 correct`;S.matchScore=n;save()}
+$('#chk').onclick=check;
+$('#rst').onclick=()=>{for(const [k] of E){$('#sel'+k).value='';delete S['m'+k];const c=$('#mc'+k);c.classList.remove('right','wrong');c.querySelector('.fb').textContent=''}$('#score').textContent='';delete S.matchScore;save()};
+
+/* ---------- number lab ---------- */
+const H=[94000,105000,110000,150000,175000,181000,189000,200000,205000,233000];
+const $$=n=>'$'+Math.round(n).toLocaleString();
+function house(){const m=+$('#mansion').value,all=[...H,m].sort((a,b)=>a-b),mean=all.reduce((a,b)=>a+b)/11,med=all[5];
+$('#mv').textContent=$$(m);$('#mean').textContent=$$(mean);$('#med').textContent=$$(med);
+const below=all.filter(v=>v<mean).length;$('#houseMsg').textContent=`${below} of 11 houses are worth less than the mean. The median stays at ${$$(med)} no matter how high the top house goes.`;
+const el=$('#gHouse'),W=el.clientWidth,Hh=el.clientHeight;if(!W)return;const mx=Math.max(m,2e6)*1.04,X=v=>16+v/mx*(W-32),y=Hh/2;
+let s=`<line x1="16" x2="${W-16}" y1="${y}" y2="${y}" stroke="${css('--ink')}"/>`+all.map(v=>`<circle cx="${X(v)}" cy="${y}" r="7" fill="${css('--mute')}" opacity=".8"/>`).join('');
+s+=`<line x1="${X(med)}" x2="${X(med)}" y1="${y-34}" y2="${y+12}" stroke="${css('--blue')}" stroke-width="3"/><text x="${X(med)}" y="${y-40}" text-anchor="middle" font-size="13" fill="${css('--blue')}">median</text>`;
+s+=`<line x1="${X(mean)}" x2="${X(mean)}" y1="${y-12}" y2="${y+34}" stroke="${css('--red')}" stroke-width="3"/><text x="${X(mean)}" y="${y+50}" text-anchor="middle" font-size="13" fill="${css('--red')}">mean</text>`;
+el.innerHTML=`<svg role="img" aria-label="House prices on a number line with mean and median">${s}</svg>`}
+$('#mansion').oninput=house;house();const hro=new ResizeObserver(house);hro.observe($('#gHouse'));
+function risk(){const N=Math.max(1,+$('#rN').value||1),e=Math.max(0,+$('#rE').value||0),a=Math.max(0,+$('#rA').value||0);
+const rrr=e?(e-a)/e*100:0,arr=(e-a)/N*100,pct=v=>(+v.toFixed(2))+'%';$('#rrr').textContent=pct(rrr);$('#arr').textContent=pct(arr);
+$('#riskMsg').textContent=e>a?`Headline: "cuts risk by ${Math.round(rrr)}%!" Reality: ${e-a} fewer case${e-a==1?'':'s'} out of ${N.toLocaleString()} people, about 1 in ${Math.round(N/(e-a)).toLocaleString()} helped.`:'With these numbers the drug shows no reduction in risk.';
+const k=100/N;let d='';for(let i=0;i<100;i++){const prev=i<Math.round((e-a)*k),still=i>=Math.round((e-a)*k)&&i<Math.round(e*k);d+=`<i class="${prev?'c':still?'s':''}"></i>`}$('#dots').innerHTML=d}
+['#rN','#rE','#rA'].forEach(s=>$(s).oninput=risk);risk();
+
+/* ---------- sell it ---------- */
+$('#picks').innerHTML=F.map((f,i)=>`<label><input type="checkbox" data-p="${i}">${esc(fl(i))}</label>`).join('');
+function pitch(){const p=S.picks||[];$('#pickCount').textContent=`(${p.length} chosen${p.length<3?', need at least 3':''})`;
+document.querySelectorAll('[data-p]').forEach(c=>c.checked=p.includes(+c.dataset.p));
+$('#pitchRows').innerHTML=p.map(i=>`<div class="card"><b>${esc(fl(i))}</b><label for="pl${i}">Our misleading claim</label><textarea id="pl${i}" data-k="pl${i}"></textarea><label for="pt${i}">The true statistics, and how we twisted them</label><textarea id="pt${i}" data-k="pt${i}"></textarea></div>`).join('');
+bind('#pitchRows');slides()}
+function slides(){const p=(S.picks||[]).slice(0,3),nm=S.pName||'Your product';
+$('#slides').innerHTML=[0,1,2].map(j=>{const i=p[j];return `<div class="slide"><h4>${j==0?esc(nm):'Slide '+(j+1)}</h4>${i==null?'<span class="mute">Pick a fallacy to fill this slide.</span>':`<div class="l">${esc(S['pl'+i]||'Misleading claim…')}</div><div class="small mute" style="margin-top:6px">Fallacy ${i+1}</div>`}</div>`}).join('')}
+document.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{const i=+c.dataset.p;let p=S.picks||[];p=c.checked?[...p,i]:p.filter(x=>x!==i);S.picks=p;save();pitch()});
+
+/* ---------- critique ---------- */
+const A=[['m1','Media article 1'],['m2','Media article 2'],['j1','Journal article 1'],['j2','Journal article 2']];
+const QF=[['title','Title'],['src','Source and date'],['url','Link'],['type','What type of study was performed?'],['n','How many subjects were involved?'],['bias','How were biases reduced or eliminated in the study design?'],['res','What results are presented?'],['cred','How credible are the results? Critique the statistics.']];
+let cur='m1';
+function art(){$('#artTabs').innerHTML=A.map(([id,n])=>`<button role="tab" aria-selected="${id==cur}" data-a="${id}">${n}</button>`).join('');
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{cur=b.dataset.a;art()});
+const r=S['c_'+cur+'_rate']||0;
+$('#artForm').innerHTML=`<div class="fgrid">${QF.map(([k,q])=>{const id=`c_${cur}_${k}`;return k=='type'?`<div><label for="${id}">${q}</label><select id="${id}" data-k="${id}"><option value="">Choose…</option><option>Experimental study</option><option>Observational study</option><option>Cross-sectional study</option><option>Other / not stated</option></select></div>`:['title','src','url','n'].includes(k)?`<div><label for="${id}">${q}</label><input type="text" id="${id}" data-k="${id}"></div>`:`<div style="grid-column:1/-1"><label for="${id}">${q}</label><textarea id="${id}" data-k="${id}"></textarea></div>`}).join('')}</div>
+<label>My credibility rating</label><div class="stars">${[1,2,3,4,5].map(v=>`<button class="${v<=r?'on':''}" data-r="${v}" aria-label="${v} out of 5">${v}</button>`).join('')}</div>`;
+bind('#artForm');document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S['c_'+cur+'_rate']=+b.dataset.r;save();art();cmp()})}
+function cmp(){$('#cmp tbody').innerHTML=A.map(([id,n])=>{const g=k=>esc(S[`c_${id}_${k}`]||'');return `<tr><td><b>${n}</b><br>${g('title')}</td><td>${g('type')}</td><td>${g('n')}</td><td>${g('bias')}</td><td>${g('res')}</td><td>${S[`c_${id}_rate`]?S[`c_${id}_rate`]+' / 5':''}</td></tr>`}).join('')}
+
+/* ---------- conclusion ---------- */
+const CQ=['In what ways do marketers misuse statistics in order to convince consumers to buy their products?','How do the studies presented in the popular media compare to the studies presented in the science journals?','Describe at least three reasons popular media, including newspapers, present data differently than scientific journals.','With so many scientific claims being presented to you on a daily basis, how can you determine what is credible? What further questions should you, as the consumer, ask?'];
+$('#cq').innerHTML=CQ.map((q,i)=>`<div class="q"><label for="cq${i}">Question ${i+1}. ${q}</label><textarea id="cq${i}" data-k="cq${i}" style="min-height:130px"></textarea></div>`).join('');
+
+/* ---------- binding + output ---------- */
+function bind(root){document.querySelectorAll(root+' [data-k]').forEach(el=>{const k=el.dataset.k;if(S[k]!=null)el.value=S[k];el.oninput=el.onchange=()=>{S[k]=el.value;save();if(/^p/.test(k))slides();if(/^c_/.test(k))cmp()}})}
+function renderOut(){const g=k=>S[k]?.trim()||'—';let t=`Activity 2.1.2 Science and the Media\nName: ${g('name')}   Period: ${g('period')}\n\nPART I BRAINSTORM\nExample 1: ${g('b1')}\nExample 2: ${g('b2')}\nExample 3: ${g('b3')}\n\nFIELD GUIDE NOTES\n${g('gnotes')}\n\nMATCHING (PART II)\n`;
+t+=E.map(([k])=>`Example ${k}: ${S['m'+k]!=null&&S['m'+k]!==''?fl(+S['m'+k]):'—'}`).join('\n');if(S.matchScore!=null)t+=`\nScore when last checked: ${S.matchScore}/13`;
+t+=`\n\nSELL IT\nProduct: ${g('pName')}\nGroup: ${g('pGroup')}\n`+(S.picks||[]).map(i=>`• ${fl(i)}\n  Claim: ${g('pl'+i)}\n  Truth: ${g('pt'+i)}`).join('\n');
+t+='\n\nARTICLE CRITIQUE\n'+A.map(([id,n])=>`${n}\n`+QF.map(([k,q])=>`  ${q} ${g(`c_${id}_${k}`)}`).join('\n')+`\n  Credibility rating: ${S[`c_${id}_rate`]?S[`c_${id}_rate`]+'/5':'—'}`).join('\n\n');
+t+='\n\nCONCLUSION\n'+CQ.map((q,i)=>`${i+1}. ${q}\n${g('cq'+i)}`).join('\n\n');$('#out').textContent=t}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').textContent);$('#copyMsg').textContent='Copied. Paste it into your journal.'}catch(e){const r=document.createRange();r.selectNodeContents($('#out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copyMsg').textContent='Copy was blocked. Your responses are selected: press Ctrl+C or Cmd+C.'}};
+/* ---------- PDF ---------- */
+function makePdf(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
+const clean=t=>String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/–/g,'-').replace(/—/g,'--').replace(/•/g,'-').replace(/…/g,'...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'?');
+const doc=new J({unit:'pt',format:'letter'}),W=612,H=792,M=54,TW=W-2*M;let y=M;
+const nl=h=>{if(y+h>H-M){doc.addPage();y=M}};
+doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Activity 2.1.2 Science and the Media',M,y+4);y+=26;
+doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(90);
+const d=new Date();doc.text(clean(`Name: ${S.name?.trim()||'-'}     Period: ${S.period?.trim()||'-'}     Date: ${d.toLocaleDateString()}`),M,y);y+=10;
+doc.setDrawColor(200,32,42);doc.setLineWidth(2);doc.line(M,y,W-M,y);y+=20;doc.setTextColor(20);
+const lines=$('#out').textContent.split('\n').slice(2);
+for(const raw of lines){const l=clean(raw);if(!l.trim()){y+=6;continue}
+const head=/^[A-Z0-9 ()\-]+$/.test(l.trim())&&/[A-Z]{3}/.test(l);
+if(head){nl(34);y+=6;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(200,32,42);doc.text(l.trim(),M,y);y+=18;doc.setTextColor(20);continue}
+const isQ=/^(\d+\.|Example [A-M]:|Media|Journal|Product:|Group:)/.test(l.trim());
+doc.setFont('helvetica',isQ?'bold':'normal');doc.setFontSize(11);
+for(const w of doc.splitTextToSize(l,TW)){nl(15);doc.text(w,M,y);y+=15}}
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(130);doc.text(`Page ${i} of ${n}`,W-M,H-28,{align:'right'})}
+return doc.output('blob')}
+let dl=null;try{window.claude&&claude.use&&claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+$('#pdf').onclick=async()=>{const msg=$('#copyMsg');renderOut();const blob=makePdf();if(!blob){msg.textContent='The PDF tool didn’t load. Check your connection and reload the page, or use Copy instead.';return}
+const who=(S.name||'').trim().replace(/[^A-Za-z0-9 _.-]/g,'').trim();const filename=`Science and the Media${who?' - '+who:''}.pdf`;
+if(dl){try{await dl.save({filename,data:blob});msg.textContent='PDF saved. Turn it in where your teacher asked.'}catch(e){msg.textContent=e&&e.code==='declined'?'Download canceled.':e&&e.code==='host_unavailable'?'This app can’t save files. Open the page in a browser or on a computer.':'The download didn’t work here. Try again, or use Copy instead.'}return}
+try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent='PDF downloaded. Check your Downloads folder.'}catch(e){msg.textContent='The download was blocked here. Use Copy instead.'}};
+$('#clr').onclick=()=>{$('#clrDlg').hidden=false};$('#clrNo').onclick=()=>{$('#clrDlg').hidden=true};
+$('#clrYes').onclick=()=>{S={};save();document.querySelectorAll('[data-k]').forEach(el=>el.value='');$('#clrDlg').hidden=true;$('#rst').click();pitch();art();cmp()};
+bind('body');pitch();art();cmp();renderOut();
+if(Object.keys(S).some(k=>/^m[A-M]$/.test(k)&&S[k]!==''))check();
+}
+</script>
+</body>
+</html>
