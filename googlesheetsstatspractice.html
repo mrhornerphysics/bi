@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Sheets Stats Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient lab assistant at the next bench — practical, step by step.
+   IDEA: the page is a working spreadsheet; students type real Google Sheets formulas and the cells answer back.
+   PICTURE: a live grid with formula bar, name box and mission checklist beside it.
+   COLOUR and TYPE: same family as Making Results Meaningful: white, navy ink, trace red; spreadsheet teal for selection. Barlow Condensed + Barlow.
+   LAYOUT: title, then the spreadsheet and missions; below, the function cheat sheet, mistakes quiz and workbook download. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151d);--paper:light-dark(#fdf3f4,#191f29);--grid:light-dark(#f3cdd2,#3a2a31);--ink:light-dark(#18202c,#e9edf3);--mute:light-dark(#5a6472,#9aa5b4);--line:light-dark(#d9dee5,#2f3744);--red:light-dark(#cf1f3a,#ff6378);--teal:light-dark(#0d7480,#4fc6d3);--ok:light-dark(#1b7a43,#4cc987);--cell:light-dark(#ffffff,#141a23);--hd:light-dark(#eef1f4,#1e2530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Barlow Condensed",Arial Narrow,sans-serif;font-weight:700;line-height:1.06;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:22px}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.alt{background:var(--paper)}
+p{max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+code{font-family:Consolas,Menlo,monospace;font-size:.92em;background:var(--hd);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--teal)}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:5px solid var(--red);padding-bottom:22px}
+.top h1{font-size:clamp(36px,5vw,54px);margin-bottom:.2em}
+.kicker{font-weight:600;color:var(--red);margin:0 0 6px}
+.lede{background:var(--bg);display:inline-block;padding:2px 6px;border-radius:6px}
+</style>
+<header class="band top">
+<div class="wrap">
+  <p class="kicker">Biomedical Innovation · Activity 2.1.3 warm-up</p>
+  <h1>Google Sheets Stats Practice</h1>
+  <p class="lede">Practice the Google Sheets formulas for mean, variance, standard deviation and the t-test on three practice studies before you start <b>Making Results Meaningful</b>. Click a cell, type a formula starting with <code>=</code>, and press Enter.</p>
+</div>
+</header>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs button .ck{margin-left:6px}
+.lab{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+.story{margin:0 0 10px}
+.sheet{border:1.5px solid var(--line);border-radius:10px;background:var(--cell);overflow:hidden}
+.fbar{display:grid;grid-template-columns:76px 34px minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px;border-bottom:1.5px solid var(--line);background:var(--hd)}
+.fbar .nb{font:600 15px Consolas,Menlo,monospace;text-align:center;background:var(--cell);border:1px solid var(--line);border-radius:6px;padding:9px 4px}
+.fbar .fx{font-style:italic;font-weight:600;text-align:center;color:var(--mute)}
+.fbar input{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--cell);font:16px Consolas,Menlo,monospace}
+.gridw{overflow:auto;max-height:520px}
+table.g{border-collapse:collapse;font-size:15px;min-width:100%}
+.g th{background:var(--hd);color:var(--mute);font-weight:600;font-size:13px;padding:4px 6px;border:1px solid var(--line);position:sticky;top:0;z-index:1}
+.g th.rh{position:sticky;left:0;z-index:2;width:36px}
+.g td{border:1px solid var(--line);padding:0;height:36px;min-width:74px;max-width:150px;cursor:cell;position:relative}
+.g td div{padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g td.num div{text-align:right}.g td.lbl div{font-weight:600;color:var(--mute)}.g td.hdr div{font-weight:700;background:light-dark(#fde3e7,#3a2129)}
+.g td.f div{color:var(--teal);font-weight:600}.g td.err div{color:var(--red);font-weight:600}
+.g td.sel{outline:2.5px solid var(--teal);outline-offset:-2px;z-index:1}.g td.tgt{background:light-dark(#fff8d6,#3b3410)}
+.g td.good{background:light-dark(#e3f5ea,#163524)}
+.fill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--hd)}
+.msg{min-height:22px;font-size:15px;font-weight:600}
+.tasks{border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}
+.task .b{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.task.done .b{background:var(--ok);border-color:var(--ok);color:#fff}
+.task.cur{background:light-dark(#fff8d6,#3b3410);margin:0 -14px;padding:10px 14px}
+.task p{margin:0}.task .hint{font-size:14px;color:var(--mute);margin-top:4px}
+.task .hb{min-height:32px;padding:2px 10px;font-size:14px;margin-top:6px;border-width:1.5px}
+.bar{height:10px;border-radius:5px;background:var(--hd);overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--ok);width:0}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+@media(max-width:520px){.fbar{grid-template-columns:62px 26px minmax(0,1fr)}.fbar button{grid-column:1/-1}}
+</style>
+<section class="band" id="lab">
+<div class="wrap">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="lab">
+    <div>
+      <p class="story" id="story"></p>
+      <div class="sheet">
+        <div class="fbar"><div class="nb" id="nb" aria-label="Selected cell">E2</div><div class="fx">fx</div><input id="fx" aria-label="Formula bar" autocomplete="off" spellcheck="false" placeholder="Type a formula, e.g. =AVERAGE(A2:A9)"><button class="pri" id="enter">Enter</button></div>
+        <div class="gridw"><table class="g" id="grid"></table></div>
+        <div class="fill"><button id="fillBtn">Fill down</button><button id="clrCell">Clear cell</button><button id="resetSheet">Reset this sheet</button><span class="msg" id="msg" aria-live="polite"></span></div>
+      </div>
+      <p class="small mute" id="dataNote"></p>
+    </div>
+    <div class="tasks">
+      <h3 id="tTitle">Missions</h3>
+      <div class="bar"><i id="prog"></i></div>
+      <div id="tlist"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<style>
+.cheat{width:100%;border-collapse:collapse;font-size:16px}.cheat th,.cheat td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}.cheat th{font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card ol,.card ul{padding-left:1.2em;margin:.4em 0}.card li{margin:.3em 0}
+@media(max-width:600px){.cheat{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600}}
+</style>
+<section class="band alt" id="cheat">
+<div class="wrap">
+  <h2>Google Sheets cheat sheet for t-tests</h2>
+  <div class="scroll"><table class="cheat stack">
+    <thead><tr><th>You want</th><th>Type in Google Sheets</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td data-l="You want">Mean (x̄)</td><td data-l="Type"><code>=AVERAGE(A2:A9)</code></td><td data-l="Notes">A2:A9 means "A2 through A9."</td></tr>
+      <tr><td data-l="You want">Sample variance (s²)</td><td data-l="Type"><code>=VAR(A2:A9)</code> or <code>=VAR.S(A2:A9)</code></td><td data-l="Notes">Divides by n − 1. <b>Not</b> VAR.P, which divides by n (whole population).</td></tr>
+      <tr><td data-l="You want">Sample standard deviation (s)</td><td data-l="Type"><code>=STDEV(A2:A9)</code> or <code>=STDEV.S(A2:A9)</code></td><td data-l="Notes">Same as <code>=SQRT(VAR(A2:A9))</code>. Not STDEV.P.</td></tr>
+      <tr><td data-l="You want">Sample size (n)</td><td data-l="Type"><code>=COUNT(A2:A9)</code></td><td data-l="Notes">Counts cells that hold numbers.</td></tr>
+      <tr><td data-l="You want">Sum (Σ)</td><td data-l="Type"><code>=SUM(C2:C8)</code></td><td data-l="Notes">Use for ΣD.</td></tr>
+      <tr><td data-l="You want">Sum of squares (ΣD²)</td><td data-l="Type"><code>=SUMSQ(C2:C8)</code></td><td data-l="Notes">Squares each value, then adds.</td></tr>
+      <tr><td data-l="You want">Square root, absolute value, power</td><td data-l="Type"><code>=SQRT(x)</code> <code>=ABS(x)</code> <code>=x^2</code></td><td data-l="Notes">Use parentheses generously.</td></tr>
+      <tr><td data-l="You want">p-value (check your work)</td><td data-l="Type"><code>=T.TEST(A2:A9,B2:B9,tails,type)</code></td><td data-l="Notes">tails: 1 or 2. type: 1 = paired, 2 = independent (equal variance), 3 = independent (unequal variance). If p &lt; α, the result is significant.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card"><h3>In Google Sheets</h3><ol><li>Open your copy of the practice sheet (or paste your data into columns A and B, with labels in row 1).</li><li>Click an empty cell and type <code>=AVERAGE(</code>. Sheets suggests the function as you type; press Tab to accept it.</li><li>Drag to select the data, type <code>)</code> and press Enter.</li><li>Repeat with <code>=VAR(</code> and <code>=STDEV(</code>.</li><li>Round to the nearest thousandth when you record answers.</li></ol></div>
+    <div class="card"><h3>Fill down</h3><p>Type <code>=A2-B2</code> in C2, then drag the small blue square at the cell's bottom-right corner down, or select C2:C8 and press Ctrl+D (Cmd+D on a Mac). Sheets changes the row number for each row: C3 becomes <code>=A3-B3</code>, and so on. In the practice sheet, use the <b>Fill down</b> button.</p></div>
+    <div class="card"><h3>Good to know</h3><p>Google Sheets accepts both <code>T.TEST</code> and the older <code>TTEST</code>. Every formula here also works the same in Microsoft Excel.</p></div>
+  </div>
+</div>
+</section>
+
+<style>
+.qz{display:grid;gap:14px;margin-top:14px}
+.qq{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.qq p{margin:0 0 8px;font-weight:600}
+.opts{display:grid;gap:6px}.opts button{text-align:left;font-weight:500;border-width:1.5px;border-color:var(--line)}
+.opts button.right{border-color:var(--ok);background:light-dark(#e3f5ea,#163524)}.opts button.wrong{border-color:var(--red);background:light-dark(#fde3e7,#3a2129)}
+.why{font-size:15px;margin-top:8px}
+</style>
+<section class="band" id="quiz">
+<div class="wrap">
+  <h2>Spot the mistake</h2>
+  <p>Quick check on the errors students make most often in Google Sheets.</p>
+  <div class="qz" id="qz"></div>
+</div>
+</section>
+
+<style>.dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.btn:hover{opacity:.9}</style>
+<section class="band alt" id="workbook">
+<div class="wrap">
+  <h2>Practice in real Google Sheets</h2>
+  <p>Make your own copy of the practice sheet. It has all three practice studies on separate tabs, with the data in place and yellow cells for your formulas. Sign in with your school Google account, then click <b>Make a copy</b>.</p>
+  <div class="dl"><a class="btn" href="https://docs.google.com/spreadsheets/d/1CBDrOEkrBhn3QMqvaTySVqQJtIYM3pk5KhZsiDb9NwA/copy">Make my own copy in Google Sheets</a></div>
+  <p class="small" style="margin-top:14px">Can’t open the copy link? <button id="xlsx" style="min-height:36px;padding:4px 12px;font-size:14px;border-width:1.5px">Download the sheet as a file</button>, then upload it to Google Drive and open it with Google Sheets. <span id="xmsg" aria-live="polite"></span></p>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='bi213-excel-practice';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- stats ---------- */
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,svar=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)},pvar=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/a.length};
+function lg(z){const g=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lg(1-z);z-=1;let x=0.99999999999980993;for(let i=0;i<8;i++)x+=g[i]/(z+i+1);const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+function bcf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b}
+const pTwo=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+function ttest(a,b,tails,type){let t,df;if(type==1){if(a.length!==b.length)throw'#N/A';const d=a.map((x,i)=>x-b[i]);t=mean(d)/Math.sqrt(svar(d)/d.length);df=d.length-1}
+else if(type==2){const n1=a.length,n2=b.length,sp=((n1-1)*svar(a)+(n2-1)*svar(b))/(n1+n2-2);t=(mean(a)-mean(b))/Math.sqrt(sp*(1/n1+1/n2));df=n1+n2-2}
+else{const v1=svar(a)/a.length,v2=svar(b)/b.length;t=(mean(a)-mean(b))/Math.sqrt(v1+v2);df=(v1+v2)**2/(v1*v1/(a.length-1)+v2*v2/(b.length-1))}
+const p=pTwo(Math.abs(t),df);return tails==1?p/2:p}
+
+/* ---------- missions ---------- */
+const DATA={
+m1:{name:'Mission 1',title:'Mission 1 · Biofeedback and stress (equal sample sizes)',story:'Eight hospital workers did ten biofeedback therapy sessions (Group 1) and eight did not (Group 2). The researcher predicted lower stress scores for the biofeedback group. α = 0.005. Because the groups are different people and the same size, use <b>Independent t-test 2</b>.',
+ h:['Biofeedback','No biofeedback'],a:[53,44,61,50,40,39,58,42],b:[64,68,84,65,50,60,81,76],test:'i2',note:'Data: Example 2 of the PLTW Statistical Analysis Examples Resource.'},
+m2:{name:'Mission 2',title:'Mission 2 · Weight-loss drug (paired data)',story:'Seven patients were weighed before treatment and again six months after. The researcher predicted lower weights after treatment. α = 0.005. The same people were measured twice, so use the <b>dependent (paired) t-test</b>. Column C holds each patient’s difference D = before − after.',
+ h:['Before (lb)','After (lb)'],a:[245,340,298,355,321,414,309],b:[202,284,244,285,325,340,249],test:'dep',note:'Data: Example 3 of the PLTW Statistical Analysis Examples Resource.'},
+m3:{name:'Mission 3',title:'Mission 3 · Sleep: athletes vs. non-athletes (unequal sample sizes)',story:'A student compared nightly hours of sleep for 9 athletes and 7 non-athletes, predicting that athletes sleep more. α = 0.05. Different people, unequal and small samples, so use <b>Independent t-test 1</b> (the pooled formula).',
+ h:['Athletes (h)','Non-athletes (h)'],a:[8.5,7.9,8.2,9.0,7.6,8.8,8.1,7.7,8.4],b:[7.1,7.8,6.9,7.5,8.0,6.6,7.3],test:'i1',note:'Practice data made up for this page.'}};
+const LBL={2:'Mean',3:'Variance',4:'Std dev',5:'n',6:'ΣD',7:'ΣD²',8:'t',9:'df',10:'p (T.TEST)'};
+function answers(m){const d=DATA[m],a=d.a,b=d.b,n1=a.length,n2=b.length,o={E2:mean(a),F2:mean(b),E3:svar(a),F3:svar(b),E4:Math.sqrt(svar(a)),F4:Math.sqrt(svar(b)),E5:n1,F5:n2};
+if(d.test=='dep'){const D=a.map((x,i)=>x-b[i]);o.D=D;o.E6=D.reduce((p,q)=>p+q,0);o.E7=D.reduce((p,q)=>p+q*q,0);o.E8=Math.abs(o.E6)/Math.sqrt((n1*o.E7-o.E6**2)/(n1-1));o.E9=n1-1;o.E10=ttest(a,b,1,1)}
+else if(d.test=='i2'){o.E8=Math.abs(o.E2-o.F2)/Math.sqrt((o.E3+o.F3)/n1);o.E9=2*(n1-1);o.E10=ttest(a,b,1,2)}
+else{o.E8=Math.abs(o.E2-o.F2)/Math.sqrt(((n1-1)*o.E3+(n2-1)*o.F3)/(n1+n2-2)*((n1+n2)/(n1*n2)));o.E9=n1+n2-2;o.E10=ttest(a,b,1,2)}return o}
+function tasks(m){const d=DATA[m],n=d.a.length,L=n+1,A=`A2:A${L}`,B=`B2:B${L}`,T=[];
+if(d.test=='dep')T.push({id:'D',cells:Array.from({length:n},(_,i)=>'C'+(i+2)),p:'In <b>C2</b>, find patient 1’s difference, then use <b>Fill down</b> to finish column C.',h:`Type <code>=A2-B2</code> in C2, press Enter, then click <b>Fill down</b>.`});
+T.push({id:'m',cells:['E2','F2'],p:'In <b>E2</b> and <b>F2</b>, find the mean of each group.',h:`<code>=AVERAGE(${A})</code> and <code>=AVERAGE(${B})</code>`});
+T.push({id:'v',cells:['E3','F3'],p:'In <b>E3</b> and <b>F3</b>, find each sample variance.',h:`<code>=VAR(${A})</code> and <code>=VAR(${B})</code>. Not VAR.P!`});
+T.push({id:'s',cells:['E4','F4'],p:'In <b>E4</b> and <b>F4</b>, find each sample standard deviation.',h:`<code>=STDEV(${A})</code>, or <code>=SQRT(E3)</code>`});
+T.push({id:'n',cells:['E5','F5'],p:'In <b>E5</b> and <b>F5</b>, count each sample.',h:`<code>=COUNT(${A})</code> and <code>=COUNT(${B})</code>`});
+if(d.test=='dep')T.push({id:'sd',cells:['E6','E7'],p:'In <b>E6</b>, add up the differences (ΣD). In <b>E7</b>, add up the squared differences (ΣD²).',h:`<code>=SUM(C2:C${L})</code> and <code>=SUMSQ(C2:C${L})</code>`});
+const tH={i2:'<code>=ABS(E2-F2)/SQRT((E3+F3)/E5)</code>',dep:'<code>=ABS(E6)/SQRT((E5*E7-E6^2)/(E5-1))</code>',i1:'<code>=ABS(E2-F2)/SQRT(((E5-1)*E3+(F5-1)*F3)/(E5+F5-2)*((E5+F5)/(E5*F5)))</code>'}[d.test];
+T.push({id:'t',cells:['E8'],p:'In <b>E8</b>, calculate the t-statistic by building the formula from your cells. Use cell names, not typed numbers.',h:tH});
+T.push({id:'df',cells:['E9'],p:'In <b>E9</b>, calculate the degrees of freedom.',h:{i2:'<code>=2*(E5-1)</code>',dep:'<code>=E5-1</code>',i1:'<code>=E5+F5-2</code>'}[d.test]});
+T.push({id:'p',cells:['E10'],p:'Bonus: in <b>E10</b>, check your work with <code>T.TEST</code> (one-tailed). Is p smaller than α?',h:`<code>=T.TEST(${A},${B},1,${d.test=='dep'?1:2})</code>`});
+return T}
+
+/* ---------- sheet ---------- */
+let cur='m1',sel='E2';const COLS=['A','B','C','D','E','F'];
+const blank=m=>{const d=DATA[m],c={A1:d.h[0],B1:d.h[1],E1:'Group 1',F1:'Group 2',D1:'Statistic'};d.a.forEach((v,i)=>c['A'+(i+2)]=String(v));d.b.forEach((v,i)=>c['B'+(i+2)]=String(v));if(d.test=='dep')c.C1='D (before − after)';
+for(const r in LBL){if(d.test!='dep'&&(r==6||r==7))continue;c['D'+r]=LBL[r]}return c};
+const cells=()=>S[cur]||(S[cur]=blank(cur));
+const rows=()=>Math.max(DATA[cur].a.length+1,10);
+
+function tok(s){const t=[];let i=0;while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+let m;const r=s.slice(i);if((m=r.match(/^\d+(\.\d+)?([eE][+-]?\d+)?|^\.\d+/))){t.push({k:'n',v:+m[0]});i+=m[0].length;continue}
+if((m=r.match(/^\$?([A-Z]+)\$?(\d+)(:\$?([A-Z]+)\$?(\d+))?(?![A-Z0-9.(])/i))){t.push(m[3]?{k:'r',a:(m[1]+m[2]).toUpperCase(),b:(m[4]+m[5]).toUpperCase()}:{k:'c',v:(m[1]+m[2]).toUpperCase()});i+=m[0].length;continue}
+if((m=r.match(/^([A-Z][A-Z0-9.]*)\s*\(/i))){t.push({k:'f',v:m[1].toUpperCase()});i+=m[0].length;continue}
+if('+-*/^(),'.includes(c)){t.push({k:c});i++;continue}throw'#NAME?'}return t}
+function evalF(src,stack){const T=tok(src);let p=0;const pk=()=>T[p],nx=()=>T[p++];
+const num=v=>{if(Array.isArray(v)){if(v.length==1)return v[0];throw'#VALUE!'}if(typeof v!='number'||!isFinite(v))throw'#VALUE!';return v};
+function expr(){let v=term();while(pk()&&(pk().k=='+'||pk().k=='-')){const o=nx().k,w=term();v=o=='+'?num(v)+num(w):num(v)-num(w)}return v}
+function term(){let v=pw();while(pk()&&(pk().k=='*'||pk().k=='/')){const o=nx().k,w=num(pw());if(o=='/'&&w===0)throw'#DIV/0!';v=o=='*'?num(v)*w:num(v)/w}return v}
+function pw(){let v=un();while(pk()&&pk().k=='^'){nx();v=Math.pow(num(v),num(un()))}return v}
+function un(){if(pk()&&pk().k=='-'){nx();return -num(un())}if(pk()&&pk().k=='+'){nx();return un()}return prim()}
+function prim(){const t=nx();if(!t)throw'#VALUE!';if(t.k=='n')return t.v;if(t.k=='c')return val(t.v,stack);if(t.k=='r')return range(t.a,t.b,stack);
+if(t.k=='('){const v=expr();if(!pk()||nx().k!=')')throw'#VALUE!';return v}
+if(t.k=='f'){const args=[];if(pk()&&pk().k==')'){nx()}else{while(true){args.push(expr());const z=nx();if(!z)throw'#VALUE!';if(z.k==')')break;if(z.k!=',')throw'#VALUE!'}}return fn(t.v,args)}throw'#VALUE!'}
+const v=expr();if(p<T.length)throw'#VALUE!';return v}
+const flat=args=>args.flatMap(a=>Array.isArray(a)?a:[a]).filter(x=>typeof x=='number'&&isFinite(x));
+function fn(n,a){const f=flat(a),need=k=>{if(f.length<k)throw'#DIV/0!'};const one=()=>{if(a.length!==1&&!(a.length>=1))throw'#VALUE!';const x=a[0];if(Array.isArray(x)){if(x.length!==1)throw'#VALUE!';return x[0]}if(typeof x!='number')throw'#VALUE!';return x};
+switch(n){case'AVERAGE':need(1);return mean(f);case'SUM':return f.reduce((x,y)=>x+y,0);case'SUMSQ':return f.reduce((x,y)=>x+y*y,0);case'COUNT':return f.length;
+case'VAR':case'VAR.S':need(2);return svar(f);case'VAR.P':need(1);return pvar(f);case'STDEV':case'STDEV.S':need(2);return Math.sqrt(svar(f));case'STDEV.P':need(1);return Math.sqrt(pvar(f));
+case'MIN':return Math.min(...f);case'MAX':return Math.max(...f);case'MEDIAN':{need(1);const s=[...f].sort((x,y)=>x-y),k=s.length;return k%2?s[(k-1)/2]:(s[k/2-1]+s[k/2])/2}
+case'SQRT':{const x=one();if(x<0)throw'#NUM!';return Math.sqrt(x)}case'ABS':return Math.abs(one());
+case'ROUND':{const x=Array.isArray(a[0])?a[0][0]:a[0],d=a[1]??0;const k=10**d;return Math.round(x*k)/k}
+case'T.TEST':case'TTEST':{if(a.length!==4||!Array.isArray(a[0])||!Array.isArray(a[1]))throw'#VALUE!';const x=flat([a[0]]),y=flat([a[1]]),tl=Math.round(+a[2]),ty=Math.round(+a[3]);if(![1,2].includes(tl)||![1,2,3].includes(ty))throw'#NUM!';return ttest(x,y,tl,ty)}
+default:throw'#NAME?'}}
+const rc=ref=>{const m=ref.match(/^([A-Z]+)(\d+)$/);return [m[1],+m[2]]};
+function range(a,b,stack){const [c1,r1]=rc(a),[c2,r2]=rc(b),ci1=COLS.indexOf(c1),ci2=COLS.indexOf(c2),out=[];if(ci1<0||ci2<0)throw'#REF!';
+for(let c=Math.min(ci1,ci2);c<=Math.max(ci1,ci2);c++)for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++){const v=val(COLS[c]+r,stack,true);if(typeof v=='number')out.push(v)}return out}
+function val(ref,stack=[],soft){const raw=cells()[ref];if(raw==null||raw==='')return soft?null:0;if(raw[0]==='='){if(stack.includes(ref))throw'#CIRC!';return evalF(raw.slice(1),[...stack,ref])}
+const n=Number(raw);if(raw.trim()!==''&&isFinite(n))return n;if(soft)return raw;throw'#VALUE!'}
+function show(ref){const raw=cells()[ref];if(raw==null||raw==='')return{t:'',cls:''};if(raw[0]==='='){try{const v=val(ref);if(Array.isArray(v))return{t:'#VALUE!',cls:'err'};return{t:fmt(v),cls:'f num',v}}catch(e){return{t:typeof e=='string'?e:'#ERROR',cls:'err'}}}
+const n=Number(raw);return isFinite(n)&&raw.trim()!==''?{t:raw,cls:'num'}:{t:raw,cls:'lbl'}}
+const fmt=v=>{if(Number.isInteger(v))return String(v);const a=Math.abs(v);return a!==0&&a<0.001?String(+v.toPrecision(4)):(+v.toFixed(6)).toString()};
+
+/* ---------- render ---------- */
+function render(){const R=rows(),T=tasks(cur),st=status(),curTask=T.find(t=>!st[t.id]),tg=new Set(curTask?curTask.cells:[]),good=new Set(T.filter(t=>st[t.id]).flatMap(t=>t.cells));
+let h='<thead><tr><th class="rh"></th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
+for(let r=1;r<=R;r++){h+=`<tr><th class="rh">${r}</th>`;for(const c of COLS){const ref=c+r,s=show(ref),hdr=r==1&&cells()[ref];h+=`<td data-r="${ref}" class="${s.cls} ${hdr?'hdr':''} ${ref==sel?'sel':''} ${tg.has(ref)?'tgt':''} ${good.has(ref)?'good':''}" title="${esc(ref)}"><div>${esc(s.t)}</div></td>`}h+='</tr>'}
+$('#grid').innerHTML=h+'</tbody>';
+$('#nb').textContent=sel;$('#fx').value=cells()[sel]??'';
+const done=T.filter(t=>st[t.id]).length;$('#prog').style.width=(done/T.length*100)+'%';$('#tTitle').textContent=`Missions: ${done} of ${T.length} done`;
+$('#tlist').innerHTML=T.map((t,i)=>`<div class="task ${st[t.id]?'done':''} ${t===curTask?'cur':''}"><span class="b">${st[t.id]?'✓':i+1}</span><div><p>${t.p}</p>${st[t.id]?'':`<button class="hb" data-h="${t.id}">Show hint</button><div class="hint" id="h_${t.id}" hidden>${t.h}</div>`}</div></div>`).join('')+(done==T.length?'<p style="font-weight:600;color:var(--ok);margin-top:10px">Mission complete! Try the next one.</p>':'');
+$('#tlist').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{$('#h_'+b.dataset.h).hidden=false;b.remove()});
+$('#tabs').innerHTML=Object.entries(DATA).map(([k,d])=>{const all=tasks(k).every(t=>(S.done||{})[k+t.id]);return `<button role="tab" aria-selected="${k==cur}" data-m="${k}">${d.name}${all?'<span class="ck">✓</span>':''}</button>`}).join('');
+$('#tabs').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cur=b.dataset.m;sel=DATA[cur].test=='dep'?'C2':'E2';S.cur=cur;save();setup()});
+$('#fillBtn').hidden=DATA[cur].test!='dep'}
+function setup(){const d=DATA[cur];$('#story').innerHTML=`<b>${d.title}.</b> ${d.story}`;$('#dataNote').textContent=d.note;$('#msg').textContent='';render()}
+
+/* ---------- checking ---------- */
+function status(){const A=answers(cur),T=tasks(cur),o={};S.done=S.done||{};
+for(const t of T){let ok=t.cells.every(ref=>{const raw=cells()[ref];if(!raw||raw[0]!=='=')return false;let v;try{v=val(ref)}catch(e){return false}
+const exp=t.id=='D'?A.D[+ref.slice(1)-2]:A[ref];if(typeof v!='number')return false;return Math.abs(v-exp)<=Math.max(0.0005,Math.abs(exp)*0.0005)});
+if(ok&&t.id=='t'){const raw=cells().E8||'';ok=/[A-F]\d/.test(raw)}o[t.id]=ok;S.done[cur+t.id]=ok}return o}
+function feedback(ref){const raw=cells()[ref]||'',A=answers(cur),d=DATA[cur];if(!raw)return'';if(raw[0]!=='=')return'Start with = so Google Sheets knows it’s a formula.';
+let v;try{v=val(ref)}catch(e){return `${e}: check the spelling and parentheses.`}if(typeof v!='number')return'';
+const col=ref[0]=='E'?d.a:d.b;if(['E3','F3'].includes(ref)&&Math.abs(v-pvar(col))<1e-9)return'That’s VAR.P (divides by n). Use VAR or VAR.S for a sample.';
+if(['E4','F4'].includes(ref)&&Math.abs(v-Math.sqrt(pvar(col)))<1e-9)return'That’s STDEV.P. Use STDEV or STDEV.S for a sample.';
+if(ref=='E8'&&!/[A-F]\d/.test(raw))return'Build t from your cells (E2, F3, …) instead of typed numbers.';
+const exp=A[ref]??(ref[0]=='C'&&A.D?A.D[+ref.slice(1)-2]:undefined);if(exp==null)return `${ref} = ${fmt(v)}`;
+const ok=Math.abs(v-exp)<=Math.max(0.0005,Math.abs(exp)*0.0005);if(ok&&ref=='E10')return `p = ${+v.toPrecision(2)}. ${v<(cur=='m3'?0.05:0.005)?'p < α, so the result is significant.':'p ≥ α, so the result is not significant.'}`;
+return ok?`✓ ${ref} = ${(+v.toFixed(3))}. Nice.`:`${ref} = ${fmt(v)}. Not what we expected yet; check your range and formula.`}
+
+/* ---------- interaction ---------- */
+function commit(){const v=$('#fx').value.trim();if(v)cells()[sel]=v;else delete cells()[sel];const m=feedback(sel);save();const before=sel;
+const [c,r]=rc(sel);if(r<rows())sel=c+(r+1);render();$('#msg').textContent=m;$('#msg').style.color=m.startsWith('✓')||m.startsWith('p =')?'var(--ok)':'';if(before)$('#fx').focus()}
+$('#grid').addEventListener('click',e=>{const td=e.target.closest('td[data-r]');if(!td)return;sel=td.dataset.r;render();$('#msg').textContent=/^[AB]\d+$/.test(sel)?'Columns A and B hold the data. Pick an empty cell to type a formula.':'';$('#msg').style.color='';$('#fx').focus()});
+$('#fx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(/^[AB]\d+$/.test(sel)){$('#msg').textContent='Columns A and B hold the data; keep them as they are.';return}commit()}if(e.key==='Escape'){$('#fx').value=cells()[sel]??''}});
+$('#enter').onclick=()=>{if(/^[AB]\d+$/.test(sel)){$('#msg').textContent='Columns A and B hold the data; keep them as they are.';return}commit()};
+$('#clrCell').onclick=()=>{if(/^[AB]\d+$|^[A-F]1$|^D\d+$/.test(sel)){$('#msg').textContent='That cell is part of the setup.';return}delete cells()[sel];save();render();$('#msg').textContent=`Cleared ${sel}.`};
+$('#resetSheet').onclick=()=>{S[cur]=blank(cur);save();render();$('#msg').textContent='Sheet reset.'};
+$('#fillBtn').onclick=()=>{const raw=cells().C2;if(!raw||raw[0]!=='='){$('#msg').textContent='Type a formula in C2 first, then fill down.';return}const n=DATA[cur].a.length;
+for(let r=3;r<=n+1;r++)cells()['C'+r]=raw.replace(/(\$?)([A-Z]+)(\$?)(\d+)/gi,(m,d1,c,d2,row)=>d2?m:`${d1}${c}${+row+r-2}`);save();render();
+$('#msg').textContent=status().D?`✓ Filled C3:C${n+1}. Notice how C3 became ${cells().C3}.`:`Filled C3:C${n+1}. Check C2’s formula: it should be before − after.`;$('#msg').style.color=status().D?'var(--ok)':''};
+
+/* ---------- quiz ---------- */
+const QZ=[['A student types =VAR.P(A2:A9) to find the sample variance. What’s wrong?',['Nothing, VAR.P is the sample variance','VAR.P divides by n; a sample needs n − 1, so use VAR or VAR.S','VAR.P only works on percentages'],1,'The ".P" means population. Your data is a sample, so you divide by n − 1: VAR or VAR.S.'],
+['Which formula gives the standard deviation of the data in A2:A9?',['=SQRT(A2:A9)','=STDEV(A2:A9)','=VAR(A2:A9)^2'],1,'STDEV (or STDEV.S) gives the sample standard deviation. It equals the square root of VAR, not VAR squared.'],
+['A student types AVERAGE(A2:A9) and the cell just shows the text. Why?',['The range is wrong','It needs to start with =','AVERAGE isn’t a Google Sheets function'],1,'Every Google Sheets formula starts with an equals sign: =AVERAGE(A2:A9).'],
+['In C2 you type =A2-B2 and fill down to C8. What formula ends up in C5?',['=A2-B2','=A5-B5','=A5-B2'],1,'Fill down shifts the row numbers, so each row subtracts its own pair.'],
+['=T.TEST(A2:A8,B2:B8,1,1) returns 0.001. With α = 0.005, what do you conclude?',['Not significant, because p is small','Significant, because p < α','You can’t tell without t'],1,'When p is less than α, reject the null hypothesis: the result is statistically significant. It should match your t vs. critical-value decision.'],
+['Two groups of different students, 9 and 7 people. Which T.TEST type matches Independent t-test 1 (the pooled formula)?',['type 1 (paired)','type 2 (equal variance, pooled)','type 3 (unequal variance)'],1,'Type 2 pools the two variances, just like Independent t-test 1. Type 1 is only for the same people measured twice.']];
+$('#qz').innerHTML=QZ.map(([q,o],i)=>`<div class="qq"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>`<button data-q="${i}" data-o="${j}">${t}</button>`).join('')}</div><div class="why" id="w${i}" aria-live="polite"></div></div>`).join('');
+$('#qz').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,[,,a,why]=QZ[i];b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(j==a?'right':'wrong');$('#w'+i).textContent=(j==a?'Correct. ':'Not quite. ')+why});
+
+/* ---------- workbook ---------- */
+let dl=null;try{window.claude&&claude.use&&claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+$('#xlsx').onclick=async()=>{const msg=$('#xmsg');if(!window.XLSX){msg.textContent='The workbook tool didn’t load. Reload the page and try again.';return}
+const wb=XLSX.utils.book_new();for(const [k,d] of Object.entries(DATA)){const c=blank(k),aoa=[];for(let r=1;r<=Math.max(d.a.length+1,10);r++)aoa.push(COLS.map(col=>{const v=c[col+r];if(v==null)return null;const n=Number(v);return isFinite(n)&&v.trim()!==''?n:v}));
+aoa.push([]);aoa.push([d.title]);aoa.push([d.story.replace(/<[^>]+>/g,'')]);const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:14},{wch:16},{wch:18},{wch:12},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,d.name)}
+const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename='Google Sheets Stats Practice.xlsx';
+if(dl){try{await dl.save({filename,data:blob});msg.textContent='Workbook saved.'}catch(e){msg.textContent=e&&e.code==='declined'?'Download canceled.':e&&e.code==='host_unavailable'?'This app can’t save files. Open the page in a browser or on a computer.':'The download didn’t work here. Try again.'}return}
+try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent='Workbook downloaded. Check your Downloads folder.'}catch(e){msg.textContent='The download was blocked here.'}};
+
+cur=S.cur&&DATA[S.cur]?S.cur:'m1';sel=DATA[cur].test=='dep'?'C2':'E2';setup();
+}
+</script>
+</body>
+</html>
