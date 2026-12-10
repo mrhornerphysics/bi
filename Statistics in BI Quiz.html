@@ -1,0 +1,334 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Statistics in BI Quiz</title>
+<meta name="claude:search" content="A study quiz on statistical analysis terms for business intelligence. Four matching rounds pair each term with its definition, then 32 multiple-choice questions give a real-world example and ask for the correct term. Covers hypotheses, p values, t-tests, variables, study designs, blinding, mean, median, mode, standard deviation and validity. Flashcard or practice test style.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow reading column; sticky header holds tabs and live scores; each round is a bordered panel. */
+:root {
+  --bg: #edf1f5;
+  --surface: #ffffff;
+  --ink: #122033;
+  --muted: #566578;
+  --line: #d3dce6;
+  --accent: #0b5c7a;
+  --accent-soft: #dcecf3;
+  --accent-ink: #ffffff;
+  --good: #16743a;
+  --good-soft: #dff3e6;
+  --bad: #b3261e;
+  --bad-soft: #fbe4e2;
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d141c; --surface: #162029; --ink: #e5ecf4; --muted: #93a3b5; --line: #2a3745;
+    --accent: #5ab8dc; --accent-soft: #15303d; --accent-ink: #08202b;
+    --good: #52c883; --good-soft: #12301f; --bad: #f28b83; --bad-soft: #3b1a18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d141c; --surface: #162029; --ink: #e5ecf4; --muted: #93a3b5; --line: #2a3745;
+  --accent: #5ab8dc; --accent-soft: #15303d; --accent-ink: #08202b;
+  --good: #52c883; --good-soft: #12301f; --bad: #f28b83; --bad-soft: #3b1a18;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding: 12px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+.top-in { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.scores { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scores b { color: var(--ink); font-weight: 600; }
+.tabs { display: flex; gap: 4px; margin-top: 10px; max-width: 760px; margin-inline: auto; }
+.tab { flex: 1; font: 600 0.875rem var(--font-body); padding: 9px 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tab:focus-visible, .btn:focus-visible, .opt:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.intro { margin: 24px 0 8px; color: var(--muted); max-width: 62ch; }
+section.round { margin-top: 28px; }
+.round-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+h2 { font-family: var(--font-display); font-size: 1.125rem; margin: 0; letter-spacing: -0.005em; }
+.round-score { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; background: var(--accent-soft); border-radius: 8px; margin-bottom: 12px; }
+.chip { font-size: 0.8125rem; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.chip.used { opacity: 0.4; text-decoration: line-through; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 10px; display: grid; gap: 10px; }
+.item p { margin: 0; min-width: 0; }
+.item.ok { border-color: var(--good); background: var(--good-soft); }
+.item.bad { border-color: var(--bad); background: var(--bad-soft); }
+select { width: 100%; font: 500 0.9375rem var(--font-body); padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.verdict { font-size: 0.875rem; font-weight: 600; margin: 0; }
+.ok .verdict { color: var(--good); } .bad .verdict { color: var(--bad); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.btn { font: 600 0.9375rem var(--font-body); padding: 10px 18px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+.q-meta { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.q-ex { margin: 0 0 6px; min-width: 0; }
+.q-stem { margin: 0 0 12px; font-weight: 600; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; font: 500 0.9375rem var(--font-body); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.fb { margin: 12px 0 0; font-size: 0.9375rem; padding-top: 10px; border-top: 1px solid var(--line); }
+.fb strong { display: block; }
+.fb .def { color: var(--muted); font-size: 0.875rem; }
+.summary { margin-top: 24px; padding: 18px; border-radius: 8px; background: var(--accent-soft); font-weight: 600; }
+@media (min-width: 640px) { .item { grid-template-columns: 1fr 230px; align-items: start; } .item .verdict { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-in">
+      <h1>Statistical Analysis in BI</h1>
+      <div class="scores" aria-live="polite">
+        <span>Matching <b id="sMatch">0</b>/32</span>
+        <span>Multiple choice <b id="sMC">0</b>/32</span>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-matching" aria-selected="true">Matching</button>
+      <button class="tab" role="tab" id="tab-multiple-choice" aria-selected="false">Multiple choice</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="view-matching">
+      <p class="intro">Four rounds of eight. For each definition, pick the term it describes from the list. Each term is used once per round.</p>
+      <div id="matchRoot"></div>
+    </div>
+    <div id="view-multiple-choice" hidden>
+      <p class="intro">Each question gives an example. Choose the term it illustrates. You see the answer and the definition right after you pick.</p>
+      <div id="mcRoot"></div>
+      <div id="mcSummary"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+var T = {
+  alt: ["Alternative Hypothesis", "What the experimenter thinks may be true or wishes to be true before he or she begins an experiment."],
+  nul: ["Null Hypothesis", "The starting point in scientific research where the experimenter assumes there is no effect of the treatment or no relationship between the two variables."],
+  dirA: ["Directional Alternative Hypothesis", "Where the alternative hypothesis is specifically stated beforehand; for example, Group 1’s mean is greater than Group 2’s mean."],
+  nonA: ["Nondirectional Alternative Hypothesis", "Where the null hypothesis will be rejected if either Group 1’s mean exceeds Group 2’s mean, or vice versa, or where the null hypothesis will be rejected if a relationship exists, regardless of its nature."],
+  pv: ["P Value", "The probability of results of the experiment being attributed to chance."],
+  sig: ["Statistically Significant", "Describes a mathematical measure of difference between groups. The difference is said to be statistically significant if it is greater than what might be expected to happen by chance alone. This means that there is enough evidence to reject the null hypothesis and the results of the experiment are not attributed to chance."],
+  non: ["Statistically Nonsignificant", "Describes a mathematical measure of difference between groups. The difference is said to be statistically nonsignificant if it is not greater than what might be expected to happen by chance alone. This means that there is not enough evidence to reject the null hypothesis, and the results of the experiment are attributed to chance."],
+  df: ["Degrees of Freedom", "A parameter that is equal to the number of observations or groups in a study minus some value(s) that limit the observations’ or groups’ freedom to vary."],
+  ind: ["Independent t-test", "A statistical test to determine whether there are significant differences between two independent groups’ means being tested on the same dependent variable."],
+  dep: ["Dependent t-test", "A test designed to determine the statistical difference between two groups’ means where the participants in each group are either the same or matched pairs."],
+  cor: ["Correlation", "The degree of relationship between two variables."],
+  cau: ["Causal Relationship", "A relationship in which one factor can be said to be the cause of another. This relationship can be tested with controlled experiments."],
+  iv: ["Independent Variable", "In an experiment, the variable that the experimenter manipulated."],
+  dv: ["Dependent Variable", "In an experiment, a measure expected to vary across different levels of the independent variable."],
+  con: ["Confounding Variable", "A variable that is not accounted for in the experimental design, varies systematically with the dependent variable, and prevents a clear interpretation of the effect of the independent variable on the dependent variable."],
+  cre: ["Controlled, Randomized Experiment", "The most powerful experimental design because it allows for the inference of causation. The participants are randomly chosen from a population and randomly assigned to one of two (or more) groups, usually an experimental group that receives some treatment and a control group that receives a placebo."],
+  exp: ["Experimental Study", "A type of study in which all variable measurements and manipulations are under research control. The goal of an experiment is to control the environment in such a way that manipulation of the independent variable yields a direct, corresponding change in the dependent variable."],
+  obs: ["Observational Study", "A type of study in which individuals are observed or certain outcomes are measured. No attempt is made to affect the outcome (for example, no treatment is given)."],
+  xs: ["Cross Sectional Study", "A research study that involves a single observation (such as an interview or questionnaire), which may be useful to determine how variables affect each other at the same time and period."],
+  pro: ["Prospective Cohort Study", "A research study that follows over time groups of individuals who are alike in many ways but differ by a certain characteristic (for example, female nurses who smoke and those who do not smoke) and compares them for a particular outcome (such as lung cancer)."],
+  ret: ["Retrospective Cohort Study", "A research study in which the medical records of groups of individuals who are alike in many ways but differ by a certain characteristic (for example, female nurses who smoke and those who do not smoke) are compared for a particular outcome (such as lung cancer)."],
+  sb: ["Single-Blind Experiment", "The participant does not know whether he or she has been allocated to a treatment or control group."],
+  db: ["Double-Blind Experiment", "Neither the participant nor the treatment allocator knows whether the participant has been allocated to a treatment or control group."],
+  tb: ["Triple-Blind Experiment", "Neither the participant, the treatment allocator, nor the response gatherer knows whether the participant has been allocated to a treatment or control group."],
+  mean: ["Mean", "The arithmetical average of a group of scores."],
+  med: ["Median", "The center of a distribution of scores, such that half of the scores are above that number and half of the scores in the distribution are below that number."],
+  mode: ["Mode", "The most frequently occurring score."],
+  sd: ["Standard Deviation", "A parameter of variability of data about the mean score."],
+  var: ["Variance", "A parameter of variability of data about the mean score, which is the square of the standard deviation."],
+  rel: ["Reliability", "The likelihood that the same experiment will yield identical results if performed many times over, by the same team or by other teams."],
+  rep: ["Replication", "The repeated ability to duplicate the results of a scientific experiment by different experimenters, which helps establish a hypothesis’s usefulness (or nonusefulness in cases where findings cannot be replicated)."],
+  val: ["Validity", "The extent to which the result cannot be attributed to error in sampling or measurement."]
+};
+
+var ROUNDS = [
+  { title: "Hypotheses and significance", ids: ["alt","nul","dirA","nonA","pv","sig","non","df"] },
+  { title: "Tests, variables and relationships", ids: ["ind","dep","cor","cau","iv","dv","con","cre"] },
+  { title: "Study designs and blinding", ids: ["exp","obs","xs","pro","ret","sb","db","tb"] },
+  { title: "Averages, spread and trustworthiness", ids: ["mean","med","mode","sd","var","rel","rep","val"] }
+];
+
+var Q = [
+  // Round 1
+  ["alt", "A student testing a new energy drink predicts: “Students who drink it will have faster reaction times than students who don’t.”", "What is this prediction?", ["nul","pv","df"]],
+  ["nul", "“There is no difference in mean reaction time between students who drink the energy drink and students who don’t.” The statistics test whether the data give enough evidence to reject this.", "What is this statement?", ["alt","nonA","non"]],
+  ["dirA", "“Patients on the new drug will have LOWER mean cholesterol than patients on the placebo.” The direction (lower) is predicted in advance.", "Which is the most specific term for this prediction?", ["nonA","nul","pv"]],
+  ["nonA", "“Mean cholesterol will DIFFER between the drug group and the placebo group.” Higher or lower, either result counts.", "Which is the most specific term for this prediction?", ["dirA","nul","df"]],
+  ["pv", "A drug trial reports a value of 0.03. That means there is only about a 3% chance of getting a difference this large by chance alone if the drug really did nothing.", "What is this value?", ["sig","df","var"]],
+  ["sig", "The hand-sanitizer group averaged 4 bacterial colonies and the soap group averaged 19, with a p value of 0.01. Because 0.01 < 0.05, the null hypothesis is rejected.", "How is this result described?", ["non","pv","nul"]],
+  ["non", "The caffeine group’s mean reaction time was 0.31 s and the no-caffeine group’s was 0.33 s, with a p value of 0.42. Because 0.42 > 0.05, the researchers fail to reject the null hypothesis.", "How is this result described?", ["sig","pv","rel"]],
+  ["df", "An independent t-test with 12 people in each group uses 12 + 12 − 2 = 22. A dependent t-test with 10 pairs uses 10 − 1 = 9. You use this number to find the critical value in a t-table.", "What is the number being calculated?", ["var","pv","sd"]],
+  // Round 2
+  ["ind", "Comparing the mean resting heart rate of 15 athletes with that of 15 different non-athletes.", "Which test fits?", ["dep","cor","cau"]],
+  ["dep", "Measuring the blood pressure of 10 patients before and after an 8-week exercise program. The same people are measured twice.", "Which test fits?", ["ind","cor","rep"]],
+  ["cor", "Across 50 students, hours of sleep and test scores tend to rise together (r = 0.6). This alone doesn’t show that sleep makes scores higher.", "What does r = 0.6 describe?", ["cau","con","dep"]],
+  ["cau", "In a randomized controlled trial, people given vitamin D had fewer bone fractures than people given a placebo, with everything else kept the same. Researchers can conclude that taking vitamin D produced the difference.", "What kind of relationship was shown?", ["cor","con","rep"]],
+  ["iv", "Testing whether fertilizer increases plant height: the amount of fertilizer (0 g, 5 g or 10 g) is what the experimenter changes.", "What is the amount of fertilizer?", ["dv","con","cor"]],
+  ["dv", "In the fertilizer experiment, plant height after 3 weeks is what gets measured for each plant.", "What is plant height?", ["iv","con","mean"]],
+  ["con", "A study finds that coffee drinkers have more heart disease. But the coffee drinkers in the study also smoked more, so no one can tell whether it was the coffee or the cigarettes.", "What is smoking in this study?", ["iv","dv","cau"]],
+  ["cre", "200 volunteers are randomly selected from a population, then randomly assigned to get either a new allergy medicine or a placebo. Symptom scores in the two groups are compared.", "Which design is this?", ["obs","xs","ret"]],
+  // Round 3
+  ["exp", "In a lab, researchers keep temperature, light and food the same for all the mice while changing only the dose of a drug, then measure tumor size.", "Which type of study is this?", ["obs","xs","ret"]],
+  ["obs", "Researchers record how many minutes 500 adults exercise each week and track their blood pressure, without telling anyone to exercise more or less.", "Which type of study is this?", ["exp","cre","db"]],
+  ["xs", "During one week in March, a school surveys all 1,200 students once about their sleep hours and stress levels.", "Which type of study is this?", ["pro","ret","exp"]],
+  ["pro", "Starting this year, researchers enroll 2,000 teens, some who vape and some who don’t, and follow them for 10 years to see who develops lung problems.", "Which type of study is this?", ["ret","xs","exp"]],
+  ["ret", "Researchers pull hospital records from 2000 to 2020 for workers who were exposed to asbestos and workers who weren’t, and compare how many developed lung disease.", "Which type of study is this?", ["pro","xs","cre"]],
+  ["sb", "Patients don’t know whether their pill is the real drug or a placebo, but the doctor handing out the pills does know.", "Which design is this?", ["db","tb","cre"]],
+  ["db", "Neither the patients nor the nurse handing out pills knows which bottles hold the drug and which hold the placebo. A coded list is kept by someone else.", "Which design is this?", ["sb","tb","exp"]],
+  ["tb", "The patients, the nurse giving the pills and the researcher recording the results all don’t know who is in the treatment group and who is in the control group.", "Which design is this?", ["sb","db","cre"]],
+  // Round 4
+  ["mean", "Resting heart rates of 62, 70, 74, 78 and 86 bpm. Add them (370) and divide by 5 to get 74 bpm.", "Which measure is 74 bpm?", ["med","mode","sd"]],
+  ["med", "Recovery times of 3, 4, 5, 9 and 21 days. Put in order, the middle value is 5 days. (Adding and dividing would give 8.4 days, pulled up by the 21.)", "Which measure is 5 days?", ["mean","mode","var"]],
+  ["mode", "Blood types in a small class: O, A, O, B, O, A, AB. Type O appears most often (3 times).", "Which measure picks out type O?", ["mean","med","sd"]],
+  ["sd", "Two groups both average 120 mmHg. Group A: 118, 119, 120, 121, 122. Group B: 100, 110, 120, 130, 140. A spread value of about 1.6 mmHg for Group A and 15.8 mmHg for Group B shows how far readings typically sit from the average.", "What are the values 1.6 and 15.8?", ["var","mean","rel"]],
+  ["var", "Group A’s readings typically sit 1.58 mmHg from the average and Group B’s sit 15.8 mmHg away. Squaring each gives 2.5 and 250.", "What are 2.5 and 250 called?", ["sd","mean","med"]],
+  ["rel", "A blood glucose meter reads 98, 99 and 98 mg/dL when the same blood sample is tested three times.", "Which quality does this show?", ["val","rep","sd"]],
+  ["rep", "A lab in Ohio reports that a new antibiotic kills a certain bacterium. Labs in Texas and Japan repeat the same experiment and get the same result.", "Which concept does this illustrate?", ["rel","val","cre"]],
+  ["val", "A thermometer always reads 2 °C too high, giving the same wrong number every time. A survey about exercise only asks people at a gym.", "Which quality do these two problems damage?", ["rel","rep","sd"]]
+];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+/* ---------- Matching ---------- */
+var matchState; // matchState[r][termId] = {choice, status}
+function buildMatching() {
+  matchState = ROUNDS.map(function (r) { var o = {}; r.ids.forEach(function (id) { o[id] = { choice: "", status: "" }; }); return o; });
+  var root = $("matchRoot"); root.innerHTML = "";
+  ROUNDS.forEach(function (r, ri) {
+    var sec = document.createElement("section"); sec.className = "round";
+    var sortedNames = r.ids.slice().sort(function (a, b) { return T[a][0].localeCompare(T[b][0]); });
+    var opts = '<option value="">Choose a term…</option>' + sortedNames.map(function (id) { return '<option value="' + id + '">' + esc(T[id][0]) + '</option>'; }).join("");
+    sec.innerHTML =
+      '<div class="round-head"><h2>Round ' + (ri + 1) + ': ' + esc(r.title) + '</h2><span class="round-score" id="rs' + ri + '"></span></div>' +
+      '<div class="bank" aria-label="Terms in this round">' + sortedNames.map(function (id) { return '<span class="chip" data-chip="' + ri + ':' + id + '">' + esc(T[id][0]) + '</span>'; }).join("") + '</div>' +
+      '<div id="items' + ri + '"></div>' +
+      '<div class="actions"><button class="btn" data-check="' + ri + '">Check round ' + (ri + 1) + '</button><button class="btn ghost" data-clear="' + ri + '">Clear</button></div>';
+    root.appendChild(sec);
+    var holder = sec.querySelector("#items" + ri);
+    shuffle(r.ids).forEach(function (id) {
+      var div = document.createElement("div"); div.className = "item"; div.id = "it-" + ri + "-" + id;
+      div.innerHTML = '<p>' + esc(T[id][1]) + '</p><select id="sel-' + ri + '-' + id + '" aria-label="Term for this definition">' + opts + '</select><p class="verdict" hidden></p>';
+      holder.appendChild(div);
+      div.querySelector("select").addEventListener("change", function (e) {
+        matchState[ri][id].choice = e.target.value; matchState[ri][id].status = "";
+        paintItem(ri, id); paintBank(ri); updateScores();
+      });
+    });
+    paintBank(ri); roundScore(ri);
+  });
+  root.addEventListener("click", function (e) {
+    var c = e.target.getAttribute && e.target.getAttribute("data-check");
+    var x = e.target.getAttribute && e.target.getAttribute("data-clear");
+    if (c !== null && c !== undefined) checkRound(+c);
+    if (x !== null && x !== undefined) clearRound(+x);
+  });
+}
+function paintItem(ri, id) {
+  var s = matchState[ri][id], el = $("it-" + ri + "-" + id), v = el.querySelector(".verdict");
+  el.className = "item" + (s.status ? " " + s.status : "");
+  if (s.status === "ok") { v.hidden = false; v.textContent = "Correct"; }
+  else if (s.status === "bad") { v.hidden = false; v.textContent = (s.choice ? "Not quite. " : "No answer. ") + "The answer is " + T[id][0] + "."; }
+  else { v.hidden = true; v.textContent = ""; }
+  $("sel-" + ri + "-" + id).value = s.choice;
+}
+function paintBank(ri) {
+  var used = {}; ROUNDS[ri].ids.forEach(function (id) { var c = matchState[ri][id].choice; if (c) used[c] = (used[c] || 0) + 1; });
+  ROUNDS[ri].ids.forEach(function (id) {
+    var chip = document.querySelector('[data-chip="' + ri + ':' + id + '"]'); if (chip) chip.className = "chip" + (used[id] ? " used" : "");
+  });
+}
+function roundScore(ri) {
+  var ok = 0, checked = false;
+  ROUNDS[ri].ids.forEach(function (id) { var s = matchState[ri][id]; if (s.status) checked = true; if (s.status === "ok") ok++; });
+  $("rs" + ri).textContent = checked ? ok + " of 8 correct" : "Not checked";
+  return ok;
+}
+function checkRound(ri) {
+  ROUNDS[ri].ids.forEach(function (id) { var s = matchState[ri][id]; s.status = s.choice === id ? "ok" : "bad"; paintItem(ri, id); });
+  updateScores();
+}
+function clearRound(ri) {
+  ROUNDS[ri].ids.forEach(function (id) { matchState[ri][id] = { choice: "", status: "" }; paintItem(ri, id); });
+  paintBank(ri); updateScores();
+}
+
+/* ---------- Multiple choice ---------- */
+var mcState; // per question: {pick, correct}
+function buildMC() {
+  mcState = Q.map(function () { return null; });
+  var root = $("mcRoot"); root.innerHTML = "";
+  var qi = 0;
+  ROUNDS.forEach(function (r, ri) {
+    var sec = document.createElement("section"); sec.className = "round";
+    sec.innerHTML = '<div class="round-head"><h2>Section ' + (ri + 1) + ': ' + esc(r.title) + '</h2></div>';
+    for (var k = 0; k < 8; k++) { sec.appendChild(buildQuestion(qi)); qi++; }
+    root.appendChild(sec);
+  });
+  $("mcSummary").innerHTML = "";
+}
+function buildQuestion(i) {
+  var q = Q[i], id = q[0];
+  var div = document.createElement("div"); div.className = "q"; div.id = "q" + i;
+  var choices = shuffle([id].concat(q[3]));
+  div.innerHTML =
+    '<p class="q-meta">Question ' + (i + 1) + ' of 32</p>' +
+    '<p class="q-ex">' + esc(q[1]) + '</p>' +
+    '<p class="q-stem">' + esc(q[2]) + '</p>' +
+    '<div class="opts">' + choices.map(function (c) { return '<button class="opt" data-q="' + i + '" data-c="' + c + '">' + esc(T[c][0]) + '</button>'; }).join("") + '</div>' +
+    '<div class="fb" hidden aria-live="polite"></div>';
+  div.querySelectorAll(".opt").forEach(function (b) { b.addEventListener("click", function () { answer(i, b.getAttribute("data-c")); }); });
+  return div;
+}
+function answer(i, pick) {
+  if (mcState[i]) return;
+  var id = Q[i][0], right = pick === id;
+  mcState[i] = { pick: pick, correct: right };
+  var div = $("q" + i);
+  div.querySelectorAll(".opt").forEach(function (b) {
+    b.disabled = true; var c = b.getAttribute("data-c");
+    if (c === id) b.classList.add("right"); else if (c === pick) b.classList.add("wrong");
+  });
+  var fb = div.querySelector(".fb"); fb.hidden = false;
+  fb.innerHTML = '<strong>' + (right ? "Correct: " : "Not quite. The answer is ") + esc(T[id][0]) + '.</strong><span class="def">' + esc(T[id][1]) + '</span>';
+  updateScores();
+  if (mcState.every(Boolean)) {
+    var n = mcState.filter(function (s) { return s.correct; }).length;
+    $("mcSummary").innerHTML = '<div class="summary">Finished: ' + n + ' of 32 correct.</div><div class="actions" style="margin-top:12px"><button class="btn" id="again">Try again with new answer order</button></div>';
+    $("again").addEventListener("click", function () { buildMC(); updateScores(); window.scrollTo(0, 0); });
+  }
+}
+
+/* ---------- Scores and tabs ---------- */
+function updateScores() {
+  var m = 0; ROUNDS.forEach(function (r, ri) { m += roundScore(ri); });
+  $("sMatch").textContent = m;
+  $("sMC").textContent = mcState.filter(function (s) { return s && s.correct; }).length;
+}
+function show(name) {
+  var mc = name === "multiple-choice";
+  $("view-matching").hidden = mc; $("view-multiple-choice").hidden = !mc;
+  $("tab-matching").setAttribute("aria-selected", String(!mc));
+  $("tab-multiple-choice").setAttribute("aria-selected", String(mc));
+}
+$("tab-matching").addEventListener("click", function () { location.hash = "matching"; });
+$("tab-multiple-choice").addEventListener("click", function () { location.hash = "multiple-choice"; });
+window.addEventListener("hashchange", function () { show(location.hash.slice(1)); window.scrollTo(0, 0); });
+
+buildMatching(); buildMC(); updateScores(); show(location.hash.slice(1));
+</script>
+
+</body></html>
