@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Five MRI Scans Compared</title>
+<meta name="claude:search" content="An interactive comparison of five brain MRI sequences: T1, T2, FLAIR, DWI and SWI or gradient echo. Tap a scan and a finding to see how it looks on a simplified brain diagram. Diagrams are illustrations, not real scans.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#5d5d63;--line:#d8d6d0;--acc:#1f5fbf}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1f1f23;--ink:#eee;--mute:#a7a7ae;--line:#38383e;--acc:#7fb0ff}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:720px;margin-inline:auto}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:.95rem;margin:16px 0 6px}p{margin:6px 0}.m{color:var(--mute);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>Five MRI scans, one brain</h1>
+<p class="m">Simplified illustrations for learning, not real scans. They can't be used to read anyone's images.</p>
+<style>
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:.9rem;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+#main{background:#000;border-radius:14px;margin-top:12px;padding:8px}#main svg{display:block;width:100%;max-width:380px;margin:auto}
+.info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+#grid button{border-radius:10px;padding:6px;background:#000;color:#eee;font-size:.8rem}#grid button[aria-pressed=true]{border:3px solid var(--acc)}#grid svg{width:100%;display:block}
+</style>
+<h2>1. Pick a finding</h2><div class="row" id="finds"></div>
+<h2>2. Pick a scan</h2><div class="row" id="scans"></div>
+<div id="main"></div>
+<div class="info" aria-live="polite"><p id="vis"></p><p id="desc"></p></div>
+<h2>All five side by side (tap one)</h2><div id="grid"></div>
+<p class="m">A radiologist reads these together. No single scan diagnoses Alzheimer's disease.</p>
+<script>
+const S={
+t1:{n:'T1 (3D)',c:[215,25,28,112,178,130],d:'<b>Anatomy.</b> Fluid is dark and white matter is lighter than gray. Thin 3D slices allow brain volume, including the hippocampus, to be measured.'},
+t2:{n:'T2',c:[150,18,232,138,82,118],d:'<b>Fluid is bright.</b> White matter is darker than gray. Shows many kinds of damage, but spots next to fluid can be hard to pick out.'},
+flair:{n:'FLAIR',c:[150,18,22,148,103,130],d:'<b>T2 with the fluid signal switched off.</b> Bright spots in the brain stand out, including those beside the ventricles.'},
+dwi:{n:'DWI',c:[30,8,18,128,100,110],d:'<b>Water movement.</b> A grainy, lower-detail image. Tissue where water is trapped, as in a new stroke, lights up.'},
+swi:{n:'SWI / GRE',c:[95,14,165,138,112,72],d:'<b>Blood and iron.</b> They appear dark. SWI is more sensitive than the older T2* gradient echo (GRE).'}};
+const F={
+normal:{n:'Typical',v:{t1:'Best view of anatomy',t2:'Shows fluid spaces clearly',flair:'Fluid is dark',dwi:'No bright areas',swi:'Veins show as dark lines'}},
+atrophy:{n:'Hippocampal shrinkage',v:{t1:'★★★ Best scan for this',t2:'★★ Visible, less often measured',flair:'★ Visible, less crisp',dwi:'Not useful: too little detail',swi:'★ Not the purpose of this scan'}},
+vessel:{n:'Small vessel disease',v:{t1:'★ Faint dark spots',t2:'★★ Bright, but can blend with fluid',flair:'★★★ Best scan for this',dwi:'★ Usually faint or unseen if old',swi:'★ Mainly shows any related bleeds'}},
+stroke:{n:'Very recent stroke',v:{t1:'Little or no change in early hours',t2:'★ May be subtle at first',flair:'★ May be subtle at first',dwi:'★★★ Best scan: lights up early',swi:'★ May show clot or bleeding'}},
+bleed:{n:'Microbleeds',v:{t1:'Usually not seen',t2:'Usually not seen',flair:'Usually not seen',dwi:'Usually not seen',swi:'★★★ Best scan: small black dots'}}};
+const L={vessel:{t1:118,t2:222,flair:238,dwi:122,swi:135},stroke:{t1:132,t2:128,flair:135,dwi:250,swi:122},bleed:{t1:null,t2:null,flair:null,dwi:null,swi:4}};
+const g=v=>`rgb(${v},${v},${v})`;
+function brain(s,f){
+const [scalp,skull,csf,gm,wm,deep]=S[s].c,a=f==='atrophy';
+const both=h=>h+`<g transform="translate(300,0) scale(-1,1)">${h}</g>`;
+const P=(d,fill,x='')=>`<path d="${d}" fill="${fill}" ${x}/>`;
+const E=(x,y,rx,ry,fill,x2='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${x2}/>`;
+let h=E(150,155,138,147,g(scalp))+E(150,155,127,136,g(skull))+E(150,155,117,126,g(csf));
+h+=P('M150 40C190 24 248 55 258 115C264 150 252 170 262 200C270 240 235 262 205 255C185 250 182 232 170 240L164 276H136L130 240C118 232 115 250 95 255C65 262 30 240 38 200C48 170 36 150 42 115C52 55 110 24 150 40Z',g(gm));
+h+=P('M150 62C180 45 232 68 241 118C246 148 225 160 215 165C240 180 252 205 240 228C225 248 200 232 196 210C190 190 178 215 164 232L158 272H142L136 232C122 215 110 190 104 210C100 232 75 248 60 228C48 205 60 180 85 165C75 160 54 148 59 118C68 68 120 45 150 62Z',g(wm));
+h+=P(`M150 30V${a?112:104}`,'none',`stroke="${g(csf)}" stroke-width="${a?9:3}"`);
+const w=a?6:2.5;
+h+=both([`M44 165Q70 160 92 172Q100 160 108 162`,`M70 62Q85 78 82 95`,`M115 38Q112 55 122 68`,`M44 115Q62 112 70 122`].map(d=>P(d,'none',`stroke="${g(csf)}" stroke-width="${w}" stroke-linecap="round"`)).join(''));
+h+=both(E(118,162,15,24,g(deep))+P(a?'M147 112C128 90 92 100 98 126C110 142 130 130 147 148Z':'M147 122C135 108 110 110 108 124C122 130 136 130 147 140Z',g(csf)));
+h+=P(`M150 ${a?145:150}V180`,'none',`stroke="${g(csf)}" stroke-width="${a?9:4}"`);
+h+=both(E(98,213,a?22:19,a?13:12,g(csf))+E(101,217,a?9:17,a?5:10,g(gm),'transform="rotate(12 101 217)"'));
+if(s==='swi')h+=both(['M62 95q14 8 20 24','M100 60q4 18 14 26','M136 100q-8 6-22 2','M60 196q10 6 12 18'].map(d=>P(d,'none',`stroke="${g(35)}" stroke-width="1.6"`)).join(''));
+const c=L[f]&&L[f][s];
+if(c!=null){
+if(f==='vessel')h+=[[103,104,7],[93,115,5],[197,103,8],[209,116,4],[118,86,4],[183,84,5],[90,137,3],[213,140,4]].map(([x,y,r])=>E(x,y,r*1.2,r,g(c))).join('');
+if(f==='stroke')h+=P('M225 78C250 98 256 125 252 148C236 150 214 140 205 126C212 110 214 92 225 78Z',g(c),'opacity=".92"');
+if(f==='bleed')h+=[[66,100],[234,96],[82,190],[222,205],[195,60]].map(([x,y])=>E(x,y,4,4,g(c))).join('');}
+const blur=s==='dwi'?'style="filter:blur(2px)"':'';
+return `<svg viewBox="0 0 300 310" role="img" aria-label="Front-view brain slice diagram, ${S[s].n}, ${F[f].n}"><g ${blur}>${h}</g></svg>`;}
+const M={
+t1:['Times the signal to how fast tissue recovers after a radio pulse. The 3D version collects very thin slices that can be viewed from any angle.','Gray matter: medium gray. White matter: light. Fluid: black. Fat: bright.','Overall and regional shrinkage. The hippocampus and temporal and parietal lobes suggest an Alzheimer pattern; frontal and front-temporal loss suggests frontotemporal dementia.','Shrinkage also happens with normal aging. Movement blurs it easily.','About 4 to 6 minutes'],
+t2:['Times the signal to how long tissue stays excited after the pulse. Water holds its signal longest.','Fluid: white. Gray matter: medium. White matter: dark.','Small strokes, fluid-filled spaces, enlarged ventricles, masses, and damage in the brainstem and deep structures.','Bright fluid can hide small bright spots next to it.','About 2 to 4 minutes'],
+flair:['A T2-type scan with an extra pulse that cancels the signal from free fluid.','Fluid: black. Gray matter: a bit lighter than white matter. Damaged tissue: bright.','Small vessel disease (graded with the Fazekas score, 0 to 3), old strokes, inflammation, and ARIA swelling in people on anti-amyloid drugs.','Bright spots are common with age and have many causes.','About 3 to 5 minutes'],
+dwi:['Tracks the random motion of water. A companion ADC map confirms that movement is truly restricted.','Low detail. Restricted areas: bright on DWI and dark on ADC.','New strokes. Bright ribbons along the cortex or in deep gray matter can point to Creutzfeldt-Jakob disease in rapidly worsening dementia.','Poor for measuring shrinkage. Image distortion occurs near sinuses and ears.','About 1 to 2 minutes'],
+swi:['Uses differences in how tissues disturb the magnetic field. SWI adds phase information to sharpen the effect.','Blood products, iron and veins: black. Calcium can also look dark.','Microbleeds and iron staining on the brain surface. Bleeds in outer lobes suggest cerebral amyloid angiopathy; deep ones suggest high blood pressure damage. Also checked for ARIA bleeding.','Dark spots look bigger than they are. Metal causes large blank areas.','About 2 to 5 minutes']};
+const H=['How it works','Appearance','Looks for','Limits','Typical time'];
+let s='t1',f='normal';
+const $=i=>document.getElementById(i);
+function btns(el,o,cur,set){el.innerHTML='';for(const k in o){const b=document.createElement('button');b.textContent=o[k].n;b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{set(k);draw()};el.append(b)}}
+function draw(){
+btns($('finds'),F,f,k=>f=k);btns($('scans'),S,s,k=>s=k);
+$('main').innerHTML=brain(s,f);
+$('vis').innerHTML=`<b>${F[f].n} on ${S[s].n}:</b> ${F[f].v[s]}`;$('desc').innerHTML=S[s].d+M[s].map((t,i)=>`<h2>${H[i]}</h2><p>${t}</p>`).join('');
+$('grid').innerHTML='';for(const k in S){const b=document.createElement('button');b.setAttribute('aria-pressed',k===s);b.innerHTML=brain(k,f)+S[k].n;b.onclick=()=>{s=k;draw()};$('grid').append(b)}}
+window.claude?.hot?.snapshot(()=>({s,f}));
+const start=d=>{if(d&&S[d.s]){s=d.s;f=d.f}draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script></body></html>
